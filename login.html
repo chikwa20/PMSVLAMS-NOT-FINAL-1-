@@ -13,11 +13,9 @@
     <div class="auth-card">
 
       <div class="auth-logo">
-        <div class="auth-logo-icon">
-          <i class="ri-store-2-line"></i>
-        </div>
-        <h1 class="auth-title">Public Market Stall<br>Vendor System</h1>
-        <p class="auth-subtitle">Minglanilla Public Market</p>
+        <div class="auth-logo-icon"><i class="ri-store-2-line"></i></div>
+        <h1 class="auth-title">Minglanilla Public Market</h1>
+        <p class="auth-subtitle">Stall Vendor &amp; Leasing System</p>
       </div>
 
       <h2 class="auth-form-title">Sign In</h2>
@@ -25,14 +23,14 @@
 
       <div class="form-group">
         <label>Username <span class="required">*</span></label>
-        <input type="text" id="loginEmail" class="form-input" placeholder="Enter your username" autocomplete="username" />
+        <input type="text" id="loginUser" class="form-input" placeholder="Enter your username" autocomplete="username" />
       </div>
 
       <div class="form-group">
         <label>Password <span class="required">*</span></label>
         <div class="password-field">
           <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" autocomplete="current-password" />
-          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', 'loginPassIcon')" tabindex="-1" aria-label="Toggle password visibility">
+          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword','loginPassIcon')" tabindex="-1" aria-label="Toggle password">
             <i class="ri-eye-off-line" id="loginPassIcon"></i>
           </button>
         </div>
@@ -43,15 +41,17 @@
       </button>
 
       <div class="auth-footer">
-        <p>Don't have an account? <a href="register.html">Register here</a></p>
+        <p>Don't have an account? <a href="register.html">Register as Vendor</a></p>
         <p><a href="index.html"><i class="ri-arrow-left-line"></i> Back to Home</a></p>
       </div>
 
       <div class="auth-demo">
         <p><strong>Demo Accounts</strong></p>
         <p>Supervisor: perezvisor / perez123</p>
+        <p>Staff: anastaff / ana123</p>
         <p>Collector: jetcollector / jet123</p>
         <p>Vendor: gimangvendor / gimang123</p>
+        <p>Vendor 2: nikkavendor / nikka123</p>
       </div>
 
     </div>
@@ -59,70 +59,65 @@
 
   <script src="js/app.js"></script>
   <script>
-    /* ---- force seed refresh if old email format stored ---- */
+    /* Force seed refresh if old format data stored */
     (function(){
       try {
         var raw = localStorage.getItem(KEYS.users);
         if (raw) {
           var stored = JSON.parse(raw);
-          var hasOld = stored.some(function(u){ return u.email && u.email.indexOf('@') !== -1; });
-          if (hasOld) localStorage.removeItem(KEYS.users);
+          /* Old format had email field instead of username */
+          var hasOld = stored.some(function(u){ return !u.username && u.email && u.email.indexOf('@') === -1; });
+          /* If users array is missing staff role entirely, reset */
+          var hasStaff = stored.some(function(u){ return u.role === 'staff'; });
+          if (!hasStaff || hasOld) {
+            localStorage.removeItem(KEYS.users);
+            localStorage.removeItem(KEYS.vendors);
+            localStorage.removeItem(KEYS.stalls);
+          }
         }
       } catch(e) {}
     })();
 
-    /* ---- redirect if already logged in ---- */
+    /* Redirect if already logged in */
     (function(){
       var s = getSession();
       if (s) window.location.href = dashboardFor(s.role);
     })();
 
-    /* ---- password visibility toggle ---- */
     function togglePassword(inputId, iconId) {
       var input = document.getElementById(inputId);
       var icon  = document.getElementById(iconId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'ri-eye-line';
-      } else {
-        input.type = 'password';
-        icon.className = 'ri-eye-off-line';
-      }
+      if (input.type === 'password') { input.type = 'text'; icon.className = 'ri-eye-line'; }
+      else { input.type = 'password'; icon.className = 'ri-eye-off-line'; }
     }
 
-    /* ---- login ---- */
     function doLogin() {
-      var email    = document.getElementById('loginEmail').value.trim().toLowerCase();
+      var uname    = document.getElementById('loginUser').value.trim().toLowerCase();
       var password = document.getElementById('loginPassword').value;
       var errEl    = document.getElementById('loginError');
       errEl.textContent = '';
 
-      if (!email || !password) {
+      if (!uname || !password) {
         errEl.textContent = 'Please enter your username and password.';
         return;
       }
 
       var users = dbGet(KEYS.users, SEED_USERS);
-      var user  = users.find(function(u){
-        return u.email.toLowerCase() === email && u.password === password;
+      /* Match on username field (or fallback to email for legacy seeds) */
+      var user = users.find(function(u){
+        var un = (u.username || u.email || '').toLowerCase();
+        return un === uname && u.password === password;
       });
 
-      if (!user) {
-        errEl.textContent = 'Invalid username or password. Please try again.';
-        return;
-      }
-      if (user.status !== 'Active') {
-        errEl.textContent = 'Your account is inactive. Contact the administrator.';
-        return;
-      }
+      if (!user) { errEl.textContent = 'Invalid username or password.'; return; }
+      if (user.status !== 'Active') { errEl.textContent = 'Your account is inactive. Contact the administrator.'; return; }
 
-      setSession({ id: user.id, name: user.name, email: user.email, role: user.role });
+      setSession({ id: user.id, name: user.name, username: user.username || user.email, role: user.role });
+      auditLog(user.id, user.name, 'login', 'User', user.id, 'User logged in.');
       window.location.href = dashboardFor(user.role);
     }
 
-    document.addEventListener('keydown', function(e){
-      if (e.key === 'Enter') doLogin();
-    });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
   </script>
 </body>
 </html>

@@ -22,6 +22,11 @@
         <i class="ri-dashboard-line nav-icon"></i> Dashboard
       </a>
       <div class="nav-divider"></div>
+      <a href="notifications.html" class="nav-item">
+        <i class="ri-notification-3-line nav-icon"></i> Notifications
+        <span id="sidebarNotifBadge" class="sidebar-notif-badge" style="display:none;">0</span>
+      </a>
+      <div class="nav-divider"></div>
       <a href="#" class="nav-item nav-logout" onclick="logout()">
         <i class="ri-logout-box-line nav-icon"></i> Logout
       </a>
@@ -35,66 +40,878 @@
         <span class="breadcrumb">Home / Collections</span>
       </div>
       <div class="topbar-right">
-        <div class="user-badge">
-          <div class="user-avatar" id="avatarInitial">C</div>
-          <span class="user-info" id="userInfo">Collector</span>
+        <div class="notif-bell-wrap" style="position:relative;">
+          <a href="notifications.html" id="notifBell" class="notif-bell" title="Notifications">
+            <i class="ri-notification-3-line"></i>
+            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+          </a>
+        </div>
+        <div class="profile-menu-wrap" style="position:relative;">
+          <button id="profileMenuTrigger" class="user-badge" style="background:none;border:1px solid var(--border);cursor:pointer;">
+            <div class="user-avatar">C</div>
+            <span class="user-info" id="userInfo">Collector</span>
+            <i class="ri-arrow-down-s-line" style="font-size:14px;color:var(--text-muted);"></i>
+          </button>
+          <div id="profileDropdownMenu" class="profile-dropdown" style="display:none;">
+            <a href="profile.html" class="profile-dd-item"><i class="ri-user-line"></i> My Profile</a>
+            <a href="notifications.html" class="profile-dd-item"><i class="ri-notification-3-line"></i> Notifications</a>
+            <div class="profile-dd-divider"></div>
+            <a href="#" class="profile-dd-item profile-dd-logout" onclick="logout()"><i class="ri-logout-box-line"></i> Logout</a>
+          </div>
         </div>
         <span class="date-today" id="dateToday"></span>
       </div>
     </div>
 
+    <!-- STAT CARDS -->
     <div class="cards-grid" id="colStatsGrid"></div>
 
-    <div class="table-section" style="margin:16px 28px 28px;">
-      <div class="table-header">
-        <h2 class="table-title">Collection Records</h2>
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <button class="tab-btn tab-active" onclick="switchTab('tabCollect',   this)">Collect Payment</button>
+      <button class="tab-btn"            onclick="switchTab('tabStallBoard', this)">Stall Status Board</button>
+      <button class="tab-btn"            onclick="switchTab('tabPending',    this)">Confirm Online Payments</button>
+      <button class="tab-btn"            onclick="switchTab('tabHistory',    this)">Collection History</button>
+      <button class="tab-btn"            onclick="switchTab('tabSummary',    this)">Daily Summary</button>
+    </div>
+
+    <!-- TAB: COLLECT PAYMENT -->
+    <div id="tabCollect" class="tab-content">
+      <div class="controls-bar">
+        <div class="search-group">
+          <input type="text" id="collectSearch" class="search-input" placeholder="Search vendor or stall…" oninput="filterCollectList()" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <select id="collectSectionFilter" class="form-input" style="width:160px;" onchange="filterCollectList()">
+            <option value="">All Sections</option>
+            <option>Wet Section</option><option>Dry Section</option>
+            <option>Cooked Food</option><option>Vegetable Section</option>
+          </select>
+          <select id="collectStatusFilter" class="form-input" style="width:140px;" onchange="filterCollectList()">
+            <option value="">All Payment Statuses</option>
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Partially Paid">Partially Paid</option>
+          </select>
+        </div>
       </div>
-      <div class="table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Ref #</th><th>Stall</th><th>Amount</th>
-              <th>Method</th><th>Date</th><th>Time</th>
-            </tr>
-          </thead>
-          <tbody id="myCollections"></tbody>
-        </table>
+      <div class="table-section" style="margin:8px 28px 28px;">
+        <div class="table-header">
+          <h2 class="table-title">Today's Collection List</h2>
+          <span class="table-note" id="collectListCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Stall</th><th>Section</th><th>Vendor</th><th>Shop Type</th><th>Payment Status</th><th>Overdue Bills</th><th>Action</th></tr></thead>
+            <tbody id="collectListBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
+
+    <!-- TAB: STALL STATUS BOARD -->
+    <div id="tabStallBoard" class="tab-content" style="display:none;">
+      <div style="padding:20px 28px 0;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h2 style="font-size:15px;font-weight:700;color:var(--navy);">Market Stall Map</h2>
+            <div id="mapCountBadges" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <div id="stallMapContainer" style="flex:1;min-width:280px;"></div>
+            <div id="stallDetailPanel" class="stall-detail-panel" style="display:none;width:240px;min-width:200px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CONFIRM ONLINE PAYMENTS -->
+    <div id="tabPending" class="tab-content" style="display:none;">
+      <div class="table-section" style="margin:20px 28px 28px;">
+        <div class="table-header">
+          <h2 class="table-title">Online Payments Awaiting Confirmation</h2>
+          <span class="table-note" id="pendingCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Payment ID</th><th>Vendor</th><th>Stall</th><th>Amount</th><th>Method</th><th>Reference #</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="pendingPayBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: COLLECTION HISTORY -->
+    <div id="tabHistory" class="tab-content" style="display:none;">
+      <div class="controls-bar">
+        <div class="search-group">
+          <input type="text" id="historySearch" class="search-input" placeholder="Search by vendor, stall, ref…" oninput="filterHistory()" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="date" id="historyFrom" class="form-input" style="width:145px;" onchange="filterHistory()" />
+          <input type="date" id="historyTo"   class="form-input" style="width:145px;" onchange="filterHistory()" />
+        </div>
+      </div>
+      <div class="table-section" style="margin:8px 28px 28px;">
+        <div class="table-header">
+          <h2 class="table-title">All Collection Records</h2>
+          <span class="table-note" id="historyCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Receipt No.</th><th>Vendor</th><th>Stall</th><th>Type</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: DAILY SUMMARY -->
+    <div id="tabSummary" class="tab-content" style="display:none;">
+      <div style="padding:20px 28px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);max-width:700px;">
+          <h2 style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px;">
+            <i class="ri-bar-chart-2-line" style="margin-right:6px;"></i>Daily Collection Summary
+          </h2>
+          <div class="cards-grid" id="summaryCards" style="padding:0;margin-bottom:18px;"></div>
+          <div id="summaryBreakdown" style="margin-bottom:20px;"></div>
+          <p class="form-error" id="summaryError"></p>
+          <p class="form-success" id="summarySuccess"></p>
+          <div class="form-group">
+            <label>Notes for Supervisor</label>
+            <textarea id="summaryNotes" class="form-input" rows="2" placeholder="Optional notes to include in the daily report…"></textarea>
+          </div>
+          <button class="btn-primary" onclick="submitDailySummary()">
+            <i class="ri-send-plane-line"></i> Submit Daily Report to Supervisor
+          </button>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 
+<!-- =================== COLLECT PAYMENT MODAL =================== -->
+<div class="modal-overlay" id="collectModal" style="display:none;">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h3 id="collectModalTitle">Collect Payment</h3>
+      <button class="modal-close" onclick="closeModal('collectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="form-error" id="collectError"></p>
+      <input type="hidden" id="collectVendorId" />
+
+      <!-- Vendor info -->
+      <div id="collectVendorInfo" style="background:var(--surface);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;font-size:13px;"></div>
+
+      <!-- Bill selection -->
+      <div class="form-group">
+        <label>Select Bill to Pay <span class="required">*</span></label>
+        <select id="collectBillId" class="form-input" onchange="onBillSelect()">
+          <option value="">— Select Bill —</option>
+        </select>
+      </div>
+
+      <!-- Bill details -->
+      <div id="collectBillDetails" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-sm);padding:10px;margin-bottom:14px;font-size:13px;"></div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Payment Mode <span class="required">*</span></label>
+          <select id="collectMethod" class="form-input" onchange="onMethodChange()">
+            <option value="Cash">Cash</option>
+            <option value="GCash">GCash</option>
+            <option value="Maya">Maya</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount to Pay (₱) <span class="required">*</span></label>
+          <input type="number" id="collectAmount" class="form-input" min="1" oninput="onAmountInput()" />
+        </div>
+
+        <!-- Cash: show change -->
+        <div class="form-group" id="cashReceivedGroup" style="display:none;">
+          <label>Cash Received (₱)</label>
+          <input type="number" id="cashReceived" class="form-input" min="0" oninput="computeChange()" />
+        </div>
+        <div class="form-group" id="changeGroup" style="display:none;">
+          <label>Change</label>
+          <input type="text" id="changeAmount" class="form-input" readonly style="background:var(--border-soft);" />
+        </div>
+
+        <!-- Online: reference number -->
+        <div class="form-group" id="refGroup" style="display:none;grid-column:1/-1;">
+          <label>Reference Number <span class="required">*</span></label>
+          <input type="text" id="collectRef" class="form-input" placeholder="GCash / Maya / Bank ref #" />
+        </div>
+
+        <div class="form-group">
+          <label>Payment Date</label>
+          <input type="date" id="collectDate" class="form-input" />
+        </div>
+        <div class="form-group">
+          <label>Payment Time</label>
+          <input type="time" id="collectTime" class="form-input" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="confirmCollect()"><i class="ri-receipt-line"></i> Record & Issue Receipt</button>
+      <button class="btn-secondary" onclick="closeModal('collectModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== RECEIPT MODAL =================== -->
+<div class="modal-overlay" id="receiptModal" style="display:none;">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header" style="background:#166534;">
+      <h3><i class="ri-receipt-line" style="margin-right:6px;"></i>Official Receipt</h3>
+      <button class="modal-close" onclick="closeModal('receiptModal')">✕</button>
+    </div>
+    <div class="modal-body" id="receiptBody" style="font-size:13px;"></div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="printReceipt()"><i class="ri-printer-line"></i> Print</button>
+      <button class="btn-secondary" onclick="closeModal('receiptModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM ONLINE MODAL -->
+<div class="modal-overlay" id="confirmOnlineModal" style="display:none;">
+  <div class="modal">
+    <div class="modal-header"><h3 id="confirmOnlineTitle">Confirm Payment</h3><button class="modal-close" onclick="closeModal('confirmOnlineModal')">✕</button></div>
+    <div class="modal-body" id="confirmOnlineBody"></div>
+    <div class="modal-footer">
+      <input type="hidden" id="confirmOnlinePayId" />
+      <button class="btn-primary" style="background:#16a34a;" onclick="doConfirmOnline('Confirmed')"><i class="ri-checkbox-circle-line"></i> Confirm</button>
+      <button class="btn-primary" style="background:#dc2626;" onclick="doConfirmOnline('Rejected')"><i class="ri-close-circle-line"></i> Reject</button>
+      <button class="btn-secondary" onclick="closeModal('confirmOnlineModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
 <script src="js/app.js"></script>
+<script src="js/stall-map.js"></script>
 <script>
-  var session = requireAuth(['collector']);
+var session = requireAuth(['collector']);
 
-  document.addEventListener('DOMContentLoaded', function(){
-    var payments  = dbGet(KEYS.payments, SEED_PAYMENTS);
-    var today     = new Date().toISOString().slice(0,10);
-    var thisMonth = today.slice(0,7);
+var _selectedBillBalance = 0;
+var _mapInit = false;
 
-    var todayPays  = payments.filter(function(p){ return p.date===today; });
-    var monthPays  = payments.filter(function(p){ return p.date.startsWith(thisMonth); });
-    var todayTotal = todayPays.reduce(function(s,p){ return s+p.amount; },0);
-    var monthTotal = monthPays.reduce(function(s,p){ return s+p.amount; },0);
-    var allTotal   = payments.reduce(function(s,p){ return s+p.amount; },0);
+document.addEventListener('DOMContentLoaded', function(){
+  // Set default date/time for collect form
+  document.getElementById('collectDate').value = todayISO();
+  var now = new Date();
+  document.getElementById('collectTime').value = now.toTimeString().slice(0,5);
+  // Set history date range defaults
+  document.getElementById('historyFrom').value = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10);
+  document.getElementById('historyTo').value   = todayISO();
 
-    document.getElementById('colStatsGrid').innerHTML = [
-      card('ri-calendar-line',       "Today's Collections", '&#8369;'+todayTotal.toLocaleString(), todayPays.length+' transactions today',      'card-blue'),
-      card('ri-calendar-check-line', 'This Month',          '&#8369;'+monthTotal.toLocaleString(), monthPays.length+' transactions this month',  'card-green'),
-      card('ri-money-dollar-circle-line','All Time Total',  '&#8369;'+allTotal.toLocaleString(),   payments.length+' total transactions',        '')
-    ].join('');
+  loadStats();
+  renderCollectList();
+  renderPendingPayments();
+  renderHistory();
+  renderSummary();
 
-    var tb = '';
-    payments.slice().reverse().forEach(function(p){
-      tb += '<tr><td>'+escHtml(p.ref)+'</td><td>'+escHtml(p.stall)+'</td><td>&#8369;'+p.amount+'</td><td>'+escHtml(p.method)+'</td><td>'+escHtml(p.date)+'</td><td>'+escHtml(p.time)+'</td></tr>';
-    });
-    document.getElementById('myCollections').innerHTML = tb || '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:16px;">No collections yet</td></tr>';
+  // Notif badge
+  var cnt = getUnreadCount(session.id);
+  var sb = document.getElementById('sidebarNotifBadge');
+  if (sb && cnt>0) { sb.textContent=cnt>9?'9+':cnt; sb.style.display='inline-flex'; }
+});
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(function(t){ t.style.display='none'; });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('tab-active'); });
+  document.getElementById(id).style.display='block';
+  btn.classList.add('tab-active');
+  if (id === 'tabStallBoard' && !_mapInit) {
+    StallMap.init({ containerId:'stallMapContainer', detailPanelId:'stallDetailPanel', role:'collector' });
+    _mapInit = true;
+  }
+}
+
+/* ---- STATS ---- */
+function loadStats() {
+  var payments  = dbGet(KEYS.payments, SEED_PAYMENTS);
+  var today     = todayISO();
+  var thisMonth = today.slice(0,7);
+  var bills     = dbGet(KEYS.bills, SEED_BILLS);
+
+  var todayPays = payments.filter(function(p){ return p.date===today && p.status==='Confirmed'; });
+  var monthPays = payments.filter(function(p){ return p.date.startsWith(thisMonth) && p.status==='Confirmed'; });
+  var pending   = payments.filter(function(p){ return p.status==='Pending'; });
+  var overdue   = bills.filter(function(b){ return b.status==='Overdue'; }).length;
+
+  document.getElementById('colStatsGrid').innerHTML = [
+    card('ri-calendar-line',          "Today's Collections",  '&#8369;'+todayPays.reduce(function(s,p){ return s+p.amount;},0).toLocaleString(), todayPays.length+' transactions', 'card-blue'),
+    card('ri-calendar-check-line',    'This Month',           '&#8369;'+monthPays.reduce(function(s,p){ return s+p.amount;},0).toLocaleString(), monthPays.length+' transactions', 'card-green'),
+    card('ri-bank-card-line',         'Online Pending',       pending.length,  'Awaiting confirmation',   pending.length>0?'card-orange':'card-green'),
+    card('ri-alarm-warning-line',     'Overdue Bills',        overdue,         'Past due date',           overdue>0?'card-red':'card-green')
+  ].join('');
+}
+function card(icon,label,val,sub,cls){
+  return '<div class="card '+cls+'"><i class="'+icon+' card-icon"></i><div class="card-label">'+escHtml(label)+'</div><div class="card-value">'+val+'</div><div class="card-sub">'+escHtml(sub)+'</div></div>';
+}
+
+/* ---- COLLECT LIST ---- */
+function renderCollectList() {
+  var stalls  = dbGet(KEYS.stalls,  SEED_STALLS);
+  var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+  var bills   = dbGet(KEYS.bills,   SEED_BILLS);
+  var q       = (document.getElementById('collectSearch').value||'').toLowerCase();
+  var secF    = document.getElementById('collectSectionFilter').value;
+  var stF     = document.getElementById('collectStatusFilter').value;
+  var today   = todayISO();
+
+  var rows = stalls.filter(function(s){
+    return s.status === 'Occupied' &&
+      (!secF || s.section === secF);
+  }).map(function(s){
+    var v  = s.vendorId ? vendors.find(function(x){ return x.id===s.vendorId; }) : null;
+    var ps = v ? stallPaymentStatus(v.id) : 'Unknown';
+    return { stall:s, vendor:v, payStatus:ps };
+  }).filter(function(r){
+    var matchQ  = !q || (r.vendor&&r.vendor.name.toLowerCase().includes(q)) || r.stall.number.toLowerCase().includes(q);
+    var matchSt = !stF || r.payStatus === stF;
+    return matchQ && matchSt;
   });
 
-  function card(icon, label, val, sub, cls) {
-    return '<div class="card '+cls+'"><i class="'+icon+' card-icon"></i><div class="card-label">'+label+'</div><div class="card-value">'+val+'</div><div class="card-sub">'+sub+'</div></div>';
+  var tb = '';
+  rows.forEach(function(r){
+    var s=r.stall, v=r.vendor, ps=r.payStatus;
+    var psCls = ps==='Paid'?'badge-active':ps==='Overdue'?'badge-inactive':ps==='Unpaid'?'badge-pending':'badge-warning';
+    var overdueBills = v ? bills.filter(function(b){ return b.vendorId===v.id && b.status!=='Paid' && b.dueDate<today; }).length : 0;
+    var rowStyle = ps==='Overdue' ? 'background:#fff5f5;' : '';
+    tb += '<tr style="'+rowStyle+'">' +
+      '<td><strong>'+escHtml(s.number)+'</strong></td>' +
+      '<td>'+escHtml(s.section)+'</td>' +
+      '<td>'+escHtml(v?v.name:'—')+'</td>' +
+      '<td>'+escHtml(v?(v.shopType||'—'):'—')+'</td>' +
+      '<td><span class="badge '+psCls+'">'+escHtml(ps)+'</span></td>' +
+      '<td>'+(overdueBills>0?'<span class="badge badge-inactive">'+overdueBills+' overdue</span>':'—')+'</td>' +
+      '<td class="action-cell">' +
+        (v ? '<button class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="openCollect(\''+s.id+'\',\''+v.id+'\')"><i class="ri-receipt-line"></i> Collect</button>' : '—') +
+      '</td>' +
+    '</tr>';
+  });
+  document.getElementById('collectListBody').innerHTML = tb || '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:20px;">No stalls found</td></tr>';
+  document.getElementById('collectListCount').textContent = rows.length + ' stall'+(rows.length!==1?'s':'');
+}
+function filterCollectList(){ renderCollectList(); }
+
+/* ---- OPEN COLLECT MODAL ---- */
+function openCollect(stallId, vendorId) {
+  var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+  var stalls  = dbGet(KEYS.stalls,  SEED_STALLS);
+  var bills   = dbGet(KEYS.bills,   SEED_BILLS);
+  var utls    = dbGet(KEYS.utilities,SEED_UTILITIES);
+  var viols   = dbGet(KEYS.violations,SEED_VIOLATIONS);
+  var v       = vendors.find(function(x){ return x.id===vendorId; });
+  var s       = stalls.find(function(x){  return x.id===stallId; });
+  if (!v||!s) return;
+
+  document.getElementById('collectVendorId').value = vendorId;
+  document.getElementById('collectModalTitle').textContent = 'Collect – '+v.name+' / Stall '+s.number;
+  document.getElementById('collectError').textContent = '';
+  document.getElementById('collectVendorInfo').innerHTML =
+    '<strong>'+escHtml(v.name)+'</strong> &nbsp;|&nbsp; '+escHtml(s.number)+' '+escHtml(s.section)+' &nbsp;|&nbsp; '+escHtml(v.shopType||'—');
+
+  // Populate bill dropdown: unpaid/overdue rent, market fee, utility, penalty
+  var sel = document.getElementById('collectBillId');
+  sel.innerHTML = '<option value="">— Select Bill —</option>';
+
+  var unpaidBills = bills.filter(function(b){ return b.vendorId===vendorId && b.status!=='Paid'; });
+  if (unpaidBills.length) {
+    var optg = document.createElement('optgroup'); optg.label='Rent & Market Fees';
+    unpaidBills.forEach(function(b){
+      var bal = b.amount - b.paid;
+      var opt = document.createElement('option');
+      opt.value = 'bill:'+b.id;
+      opt.textContent = b.type+' '+b.period+' – Balance: ₱'+bal+' (Due: '+b.dueDate+')';
+      optg.appendChild(opt);
+    }); sel.appendChild(optg);
   }
+
+  var unpaidUtil = utls.filter(function(u){ return u.vendorId===vendorId && u.status!=='Paid'; });
+  if (unpaidUtil.length) {
+    var optg2 = document.createElement('optgroup'); optg2.label='Utilities';
+    unpaidUtil.forEach(function(u){
+      var bal = u.amount - u.paid;
+      var opt = document.createElement('option');
+      opt.value = 'util:'+u.id;
+      opt.textContent = u.type+' '+u.period+' – Balance: ₱'+bal;
+      optg2.appendChild(opt);
+    }); sel.appendChild(optg2);
+  }
+
+  var openFines = viols.filter(function(v){ return v.vendorId===vendorId && v.status!=='Resolved' && (v.fine-v.finePaid)>0; });
+  if (openFines.length) {
+    var optg3 = document.createElement('optgroup'); optg3.label='Violation Fines';
+    openFines.forEach(function(vl){
+      var bal = vl.fine - vl.finePaid;
+      var opt = document.createElement('option');
+      opt.value = 'viol:'+vl.id;
+      opt.textContent = vl.type+' ('+vl.date+') – Fine: ₱'+bal;
+      optg3.appendChild(opt);
+    }); sel.appendChild(optg3);
+  }
+
+  document.getElementById('collectBillDetails').style.display = 'none';
+  document.getElementById('collectAmount').value = '';
+  document.getElementById('cashReceived').value  = '';
+  document.getElementById('changeAmount').value  = '';
+  document.getElementById('collectDate').value   = todayISO();
+  var now = new Date();
+  document.getElementById('collectTime').value = now.toTimeString().slice(0,5);
+  setSelect('collectMethod','Cash');
+  onMethodChange();
+  showModal('collectModal');
+}
+
+function onBillSelect() {
+  var val = document.getElementById('collectBillId').value;
+  var detDiv = document.getElementById('collectBillDetails');
+  if (!val) { detDiv.style.display='none'; _selectedBillBalance=0; return; }
+  var bills  = dbGet(KEYS.bills,      SEED_BILLS);
+  var utls   = dbGet(KEYS.utilities,  SEED_UTILITIES);
+  var viols  = dbGet(KEYS.violations, SEED_VIOLATIONS);
+  var parts  = val.split(':');
+  var type   = parts[0]; var id = parts[1];
+  var balance=0, info='';
+  if (type==='bill') {
+    var b = bills.find(function(x){ return x.id===id; });
+    if (b) { balance=b.amount-b.paid; info='<strong>'+escHtml(b.type)+'</strong> '+escHtml(b.period)+' &nbsp; Bill: '+formatPeso(b.amount)+' &nbsp; Paid: '+formatPeso(b.paid)+' &nbsp; <strong>Balance: '+formatPeso(balance)+'</strong> &nbsp; Due: '+escHtml(b.dueDate); }
+  } else if (type==='util') {
+    var u = utls.find(function(x){ return x.id===id; });
+    if (u) { balance=u.amount-u.paid; info='<strong>'+escHtml(u.type)+'</strong> '+escHtml(u.period)+' &nbsp; Bill: '+formatPeso(u.amount)+' &nbsp; Paid: '+formatPeso(u.paid)+' &nbsp; <strong>Balance: '+formatPeso(balance)+'</strong>'; }
+  } else if (type==='viol') {
+    var vl = viols.find(function(x){ return x.id===id; });
+    if (vl) { balance=vl.fine-vl.finePaid; info='<strong>Violation Fine</strong>: '+escHtml(vl.type)+' &nbsp; Fine: '+formatPeso(vl.fine)+' &nbsp; Paid: '+formatPeso(vl.finePaid)+' &nbsp; <strong>Balance: '+formatPeso(balance)+'</strong>'; }
+  }
+  _selectedBillBalance = balance;
+  detDiv.innerHTML = info;
+  detDiv.style.display = 'block';
+  document.getElementById('collectAmount').value = balance > 0 ? balance : '';
+  computeChange();
+}
+
+function onMethodChange() {
+  var m = document.getElementById('collectMethod').value;
+  var isCash = m === 'Cash';
+  document.getElementById('cashReceivedGroup').style.display = isCash ? '' : 'none';
+  document.getElementById('changeGroup').style.display       = isCash ? '' : 'none';
+  document.getElementById('refGroup').style.display          = isCash ? 'none' : '';
+}
+
+function onAmountInput() { computeChange(); }
+
+function computeChange() {
+  var amt  = parseFloat(document.getElementById('collectAmount').value)||0;
+  var recv = parseFloat(document.getElementById('cashReceived').value)||0;
+  var ch   = recv - amt;
+  document.getElementById('changeAmount').value = recv > 0 ? (ch >= 0 ? formatPeso(ch) : 'Insufficient') : '';
+}
+
+/* ---- CONFIRM COLLECT ---- */
+function confirmCollect() {
+  var errEl    = document.getElementById('collectError');
+  errEl.textContent = '';
+  var vendorId = document.getElementById('collectVendorId').value;
+  var billVal  = document.getElementById('collectBillId').value;
+  var method   = document.getElementById('collectMethod').value;
+  var amount   = parseFloat(document.getElementById('collectAmount').value);
+  var ref      = document.getElementById('collectRef').value.trim();
+  var date     = document.getElementById('collectDate').value;
+  var timeVal  = document.getElementById('collectTime').value;
+
+  if (!billVal)          { errEl.textContent='Select a bill.'; return; }
+  if (!amount||amount<=0){ errEl.textContent='Enter a valid amount.'; return; }
+  if (amount > _selectedBillBalance && _selectedBillBalance > 0) { errEl.textContent='Amount exceeds balance of '+formatPeso(_selectedBillBalance)+'.'; return; }
+  if (method !== 'Cash' && !ref) { errEl.textContent='Reference number is required for online payments.'; return; }
+
+  var parts = billVal.split(':'); var bType = parts[0]; var bId = parts[1];
+  var bills   = dbGet(KEYS.bills,      SEED_BILLS);
+  var utls    = dbGet(KEYS.utilities,  SEED_UTILITIES);
+  var viols   = dbGet(KEYS.violations, SEED_VIOLATIONS);
+  var vendors = dbGet(KEYS.vendors,    SEED_VENDORS);
+  var stalls  = dbGet(KEYS.stalls,     SEED_STALLS);
+  var colls   = dbGet(KEYS.collectors, SEED_COLLECTORS);
+  var payments= dbGet(KEYS.payments,   SEED_PAYMENTS);
+  var receipts= dbGet(KEYS.receipts,   SEED_RECEIPTS);
+
+  var v     = vendors.find(function(x){ return x.id===vendorId; });
+  var s     = v&&v.stallId ? stalls.find(function(x){ return x.id===v.stallId; }) : null;
+  var coll  = colls.find(function(c){ return c.userId===session.id; });
+  var isOnline = method !== 'Cash';
+  var payStatus = isOnline ? 'Pending' : 'Confirmed';
+
+  // Determine bill label
+  var billType='', period='', billId=null, utilId=null, violId=null;
+  if (bType==='bill') {
+    var b = bills.find(function(x){ return x.id===bId; });
+    billType=b?b.type:''; period=b?b.period:''; billId=bId;
+  } else if (bType==='util') {
+    var u = utls.find(function(x){ return x.id===bId; });
+    billType=u?u.type+' Utility':'Utility'; period=u?u.period:''; utilId=bId;
+  } else if (bType==='viol') {
+    billType='Violation Fine'; utilId=null; violId=bId;
+  }
+
+  // Build payment
+  var newPay = {
+    id:          nextAutoId('PAY', payments),
+    billId:      billId,
+    vendorId:    vendorId,
+    collectorId: coll ? coll.id : 'CT-UNKNOWN',
+    amount:      amount,
+    method:      method,
+    ref:         ref || ('REC-'+String(payments.length+1).padStart(3,'0')),
+    date:        date,
+    time:        new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}),
+    stall:       s ? s.number : '—',
+    type:        billType,
+    status:      payStatus,
+    proofFile:   null,
+    receiptId:   null
+  };
+  payments.push(newPay);
+
+  var receiptId = null;
+  if (!isOnline) {
+    // Update bill balances
+    if (bType==='bill') {
+      var bi = bills.findIndex(function(x){ return x.id===bId; });
+      if (bi!==-1) {
+        bills[bi].paid += amount;
+        bills[bi].status = bills[bi].paid >= bills[bi].amount ? 'Paid' : 'Partially Paid';
+      }
+    } else if (bType==='util') {
+      var ui = utls.findIndex(function(x){ return x.id===bId; });
+      if (ui!==-1) {
+        utls[ui].paid += amount;
+        utls[ui].status = utls[ui].paid >= utls[ui].amount ? 'Paid' : 'Partially Paid';
+      }
+    } else if (bType==='viol') {
+      var vi2 = viols.findIndex(function(x){ return x.id===bId; });
+      if (vi2!==-1) { viols[vi2].finePaid += amount; if(viols[vi2].finePaid>=viols[vi2].fine) viols[vi2].status='Resolved'; }
+    }
+
+    // Create receipt
+    var rcpNo = genReceiptNo();
+    var rcp = {
+      id:            nextAutoId('RCP', receipts),
+      paymentId:     newPay.id,
+      receiptNo:     rcpNo,
+      vendorId:      vendorId,
+      vendorName:    v ? v.name : '—',
+      stallNo:       s ? s.number : '—',
+      billId:        billId || bId,
+      billType:      billType,
+      period:        period,
+      amount:        amount,
+      method:        method,
+      ref:           newPay.ref,
+      collectorId:   coll ? coll.id : '—',
+      collectorName: coll ? coll.name : session.name,
+      date:          date,
+      time:          newPay.time,
+      voided:        false,
+      voidReason:    ''
+    };
+    receipts.push(rcp);
+    newPay.receiptId = rcp.id;
+    receiptId = rcp.id;
+
+    dbSet(KEYS.bills,      bills);
+    dbSet(KEYS.utilities,  utls);
+    dbSet(KEYS.violations, viols);
+    dbSet(KEYS.receipts,   receipts);
+
+    notify(vendorId, 'payment_received', 'Payment of '+formatPeso(amount)+' received for '+billType+'. Receipt '+rcpNo+'.', 'vendor-dashboard.html');
+    auditLog(session.id, session.name, 'record_payment', 'Payment', newPay.id, 'Cash '+formatPeso(amount)+' for '+billType+' ('+vendorId+')');
+  } else {
+    notify('supervisor', 'online_payment', 'Online payment pending: '+v.name+' '+formatPeso(amount)+' via '+method+'. Ref: '+ref, 'collector-dashboard.html');
+    auditLog(session.id, session.name, 'record_payment_pending', 'Payment', newPay.id, 'Online '+method+' '+formatPeso(amount)+' pending for '+vendorId);
+  }
+
+  dbSet(KEYS.payments, payments);
+  closeModal('collectModal');
+
+  if (!isOnline && receiptId) {
+    showReceiptModal(receiptId);
+  } else {
+    showToast('Payment recorded. Awaiting online confirmation.','success');
+    renderPendingPayments();
+  }
+  loadStats();
+  renderCollectList();
+  renderHistory();
+}
+
+/* ---- RECEIPT MODAL ---- */
+function showReceiptModal(receiptId) {
+  var receipts = dbGet(KEYS.receipts, SEED_RECEIPTS);
+  var r = receipts.find(function(x){ return x.id===receiptId; });
+  if (!r) return;
+  document.getElementById('receiptBody').innerHTML = buildReceiptHTML(r);
+  showModal('receiptModal');
+}
+
+function buildReceiptHTML(r) {
+  return '<div style="font-family:monospace;font-size:12px;line-height:1.8;" id="printableReceipt">'+
+    '<div style="text-align:center;margin-bottom:12px;">'+
+      '<strong style="font-size:14px;">MINGLANILLA PUBLIC MARKET</strong><br>'+
+      '<span>Official Receipt</span><br>'+
+      '<strong style="font-size:16px;letter-spacing:1px;">'+escHtml(r.receiptNo)+'</strong>'+
+    '</div>'+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    rLine('Date',     r.date+' '+r.time)+
+    rLine('Vendor',   r.vendorName)+
+    rLine('Stall',    r.stallNo)+
+    rLine('Type',     r.billType+(r.period?' ('+r.period+')':''))+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    rLine('Amount',   formatPeso(r.amount))+
+    rLine('Method',   r.method)+
+    rLine('Ref #',    r.ref||'—')+
+    rLine('Collector',r.collectorName)+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    (r.voided ? '<div style="text-align:center;color:#dc2626;font-weight:700;font-size:14px;">*** VOIDED ***<br><small>'+escHtml(r.voidReason)+'</small></div>' : '')+
+    '<div style="text-align:center;margin-top:10px;font-size:11px;color:#666;">This is an official computer-generated receipt.<br>No alterations are allowed.</div>'+
+  '</div>';
+}
+function rLine(label, val) {
+  return '<div style="display:flex;justify-content:space-between;"><span>'+escHtml(label)+':</span><strong>'+val+'</strong></div>';
+}
+function printReceipt() { window.print(); }
+
+/* ---- PENDING ONLINE PAYMENTS ---- */
+function renderPendingPayments() {
+  var payments= dbGet(KEYS.payments,SEED_PAYMENTS);
+  var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+  var stalls  = dbGet(KEYS.stalls,  SEED_STALLS);
+  var pending = payments.filter(function(p){ return p.status==='Pending'; });
+  document.getElementById('pendingCount').textContent = pending.length + ' pending';
+  var tb='';
+  pending.forEach(function(p){
+    var v = vendors.find(function(x){ return x.id===p.vendorId; });
+    tb += '<tr>'+
+      '<td>'+escHtml(p.id)+'</td>'+
+      '<td>'+escHtml(v?v.name:'—')+'</td>'+
+      '<td>'+escHtml(p.stall)+'</td>'+
+      '<td>'+formatPeso(p.amount)+'</td>'+
+      '<td>'+escHtml(p.method)+'</td>'+
+      '<td>'+escHtml(p.ref||'—')+'</td>'+
+      '<td>'+escHtml(p.date)+'</td>'+
+      '<td class="action-cell"><button class="btn-view" onclick="openConfirmOnline(\''+p.id+'\')">Review</button></td>'+
+    '</tr>';
+  });
+  document.getElementById('pendingPayBody').innerHTML = tb || '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px;">No pending online payments</td></tr>';
+}
+
+function openConfirmOnline(payId) {
+  var payments = dbGet(KEYS.payments, SEED_PAYMENTS);
+  var vendors  = dbGet(KEYS.vendors,  SEED_VENDORS);
+  var p = payments.find(function(x){ return x.id===payId; });
+  if (!p) return;
+  var v = vendors.find(function(x){ return x.id===p.vendorId; });
+  document.getElementById('confirmOnlinePayId').value = payId;
+  document.getElementById('confirmOnlineTitle').textContent = 'Confirm '+p.method+' Payment';
+  document.getElementById('confirmOnlineBody').innerHTML =
+    '<div style="font-size:13px;line-height:1.9;">'+
+    rLine('Vendor',  v?v.name:'—')+
+    rLine('Stall',   p.stall)+
+    rLine('Amount',  formatPeso(p.amount))+
+    rLine('Method',  p.method)+
+    rLine('Ref #',   p.ref||'—')+
+    rLine('Date',    p.date)+
+    rLine('Type',    p.type||'—')+
+    '</div>';
+  showModal('confirmOnlineModal');
+}
+
+function doConfirmOnline(newStatus) {
+  var payId    = document.getElementById('confirmOnlinePayId').value;
+  var payments = dbGet(KEYS.payments,  SEED_PAYMENTS);
+  var bills    = dbGet(KEYS.bills,     SEED_BILLS);
+  var utls     = dbGet(KEYS.utilities, SEED_UTILITIES);
+  var receipts = dbGet(KEYS.receipts,  SEED_RECEIPTS);
+  var vendors  = dbGet(KEYS.vendors,   SEED_VENDORS);
+  var stalls   = dbGet(KEYS.stalls,    SEED_STALLS);
+  var colls    = dbGet(KEYS.collectors,SEED_COLLECTORS);
+
+  var pi = payments.findIndex(function(x){ return x.id===payId; });
+  if (pi===-1) return;
+  var p = payments[pi];
+  p.status = newStatus;
+
+  if (newStatus === 'Confirmed' && p.billId) {
+    var bi = bills.findIndex(function(x){ return x.id===p.billId; });
+    if (bi!==-1) {
+      bills[bi].paid += p.amount;
+      bills[bi].status = bills[bi].paid >= bills[bi].amount ? 'Paid' : 'Partially Paid';
+    }
+    // Issue receipt
+    var v    = vendors.find(function(x){ return x.id===p.vendorId; });
+    var s    = v&&v.stallId ? stalls.find(function(x){ return x.id===v.stallId; }) : null;
+    var coll = colls.find(function(c){ return c.userId===session.id; });
+    var rcpNo = genReceiptNo();
+    var rcp = {
+      id:            nextAutoId('RCP', receipts),
+      paymentId:     p.id,
+      receiptNo:     rcpNo,
+      vendorId:      p.vendorId,
+      vendorName:    v ? v.name : '—',
+      stallNo:       s ? s.number : p.stall,
+      billId:        p.billId,
+      billType:      p.type||'—',
+      period:        '',
+      amount:        p.amount,
+      method:        p.method,
+      ref:           p.ref||'—',
+      collectorId:   coll ? coll.id : '—',
+      collectorName: coll ? coll.name : session.name,
+      date:          p.date,
+      time:          p.time,
+      voided:        false,
+      voidReason:    ''
+    };
+    receipts.push(rcp);
+    p.receiptId = rcp.id;
+    dbSet(KEYS.receipts, receipts);
+    notify(p.vendorId, 'payment_confirmed', 'Your '+p.method+' payment of '+formatPeso(p.amount)+' has been confirmed. Receipt '+rcpNo+'.', 'vendor-dashboard.html');
+    auditLog(session.id, session.name, 'confirm_online_payment', 'Payment', payId, 'Confirmed '+p.method+' '+formatPeso(p.amount));
+  } else if (newStatus === 'Rejected') {
+    notify(p.vendorId, 'payment_rejected', 'Your '+p.method+' payment of '+formatPeso(p.amount)+' was rejected. Please try again or pay in cash.', 'vendor-dashboard.html');
+    auditLog(session.id, session.name, 'reject_online_payment', 'Payment', payId, 'Rejected '+p.method+' '+formatPeso(p.amount));
+  }
+
+  dbSet(KEYS.payments, payments);
+  dbSet(KEYS.bills,    bills);
+  closeModal('confirmOnlineModal');
+  loadStats();
+  renderPendingPayments();
+  renderHistory();
+  showToast('Payment '+newStatus.toLowerCase()+'.', newStatus==='Confirmed'?'success':'error');
+}
+
+/* ---- HISTORY ---- */
+function renderHistory() {
+  var receipts = dbGet(KEYS.receipts, SEED_RECEIPTS);
+  var payments = dbGet(KEYS.payments, SEED_PAYMENTS);
+  var q    = (document.getElementById('historySearch').value||'').toLowerCase();
+  var from = document.getElementById('historyFrom').value;
+  var to   = document.getElementById('historyTo').value;
+
+  var list = receipts.filter(function(r){
+    var matchQ = !q || r.vendorName.toLowerCase().includes(q) || r.stallNo.toLowerCase().includes(q) || r.receiptNo.toLowerCase().includes(q);
+    var matchD = (!from || r.date >= from) && (!to || r.date <= to);
+    return matchQ && matchD;
+  }).slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+
+  document.getElementById('historyCount').textContent = list.length + ' records';
+  var tb='';
+  list.forEach(function(r){
+    var vCls = r.voided ? 'style="text-decoration:line-through;color:var(--text-muted);"' : '';
+    tb += '<tr '+vCls+'>'+
+      '<td>'+escHtml(r.receiptNo)+(r.voided?'<span class="badge badge-inactive" style="margin-left:4px;font-size:10px;">VOID</span>':'')+'</td>'+
+      '<td>'+escHtml(r.vendorName)+'</td>'+
+      '<td>'+escHtml(r.stallNo)+'</td>'+
+      '<td>'+escHtml(r.billType)+'</td>'+
+      '<td>'+formatPeso(r.amount)+'</td>'+
+      '<td>'+escHtml(r.method)+'</td>'+
+      '<td>'+escHtml(r.date)+'</td>'+
+      '<td><span class="badge badge-active">Confirmed</span></td>'+
+      '<td class="action-cell"><button class="btn-view" onclick="viewReceipt(\''+r.id+'\')">Receipt</button></td>'+
+    '</tr>';
+  });
+  document.getElementById('historyBody').innerHTML = tb || '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:20px;">No records found</td></tr>';
+}
+function filterHistory(){ renderHistory(); }
+
+function viewReceipt(rcpId) {
+  var receipts = dbGet(KEYS.receipts, SEED_RECEIPTS);
+  var r = receipts.find(function(x){ return x.id===rcpId; });
+  if (!r) return;
+  document.getElementById('receiptBody').innerHTML = buildReceiptHTML(r);
+  showModal('receiptModal');
+}
+
+/* ---- DAILY SUMMARY ---- */
+function renderSummary() {
+  var payments = dbGet(KEYS.payments, SEED_PAYMENTS);
+  var today    = todayISO();
+  var todayPays= payments.filter(function(p){ return p.date===today && p.status==='Confirmed'; });
+  var cashTotal   = todayPays.filter(function(p){ return p.method==='Cash'; }).reduce(function(s,p){ return s+p.amount;},0);
+  var onlineTotal = todayPays.filter(function(p){ return p.method!=='Cash'; }).reduce(function(s,p){ return s+p.amount;},0);
+  var grandTotal  = cashTotal + onlineTotal;
+
+  // By type
+  var byType = {};
+  todayPays.forEach(function(p){
+    var t = p.type||'Other';
+    byType[t] = (byType[t]||0) + p.amount;
+  });
+
+  document.getElementById('summaryCards').innerHTML = [
+    card('ri-money-dollar-circle-line','Total Collected Today', '&#8369;'+grandTotal.toLocaleString(), todayPays.length+' transactions', 'card-green'),
+    card('ri-hand-coin-line',          'Cash Collected',        '&#8369;'+cashTotal.toLocaleString(),  '', ''),
+    card('ri-bank-card-line',          'Online Collected',      '&#8369;'+onlineTotal.toLocaleString(),'', 'card-blue')
+  ].join('');
+
+  var bdHtml = '<table class="data-table"><thead><tr><th>Type</th><th>Amount</th></tr></thead><tbody>';
+  Object.keys(byType).forEach(function(t){
+    bdHtml += '<tr><td>'+escHtml(t)+'</td><td>'+formatPeso(byType[t])+'</td></tr>';
+  });
+  if (!Object.keys(byType).length) bdHtml += '<tr><td colspan="2" style="text-align:center;color:#aaa;">No collections today</td></tr>';
+  bdHtml += '</tbody></table>';
+  document.getElementById('summaryBreakdown').innerHTML = bdHtml;
+}
+
+function submitDailySummary() {
+  var payments  = dbGet(KEYS.payments,     SEED_PAYMENTS);
+  var dailyRpts = dbGet(KEYS.daily_reports,SEED_DAILY_REPORTS);
+  var today     = todayISO();
+  var todayPays = payments.filter(function(p){ return p.date===today && p.status==='Confirmed'; });
+  var colls     = dbGet(KEYS.collectors,   SEED_COLLECTORS);
+  var coll      = colls.find(function(c){ return c.userId===session.id; });
+  var errEl     = document.getElementById('summaryError');
+  var okEl      = document.getElementById('summarySuccess');
+  errEl.textContent=''; okEl.textContent='';
+
+  // Check if already submitted today
+  var already = dailyRpts.find(function(r){ return r.date===today && r.collectorId===(coll?coll.id:session.id); });
+  if (already) { errEl.textContent='Daily report for today already submitted.'; return; }
+
+  var cashTotal   = todayPays.filter(function(p){ return p.method==='Cash'; }).reduce(function(s,p){ return s+p.amount;},0);
+  var onlineTotal = todayPays.filter(function(p){ return p.method!=='Cash'; }).reduce(function(s,p){ return s+p.amount;},0);
+  var notes = document.getElementById('summaryNotes').value.trim();
+
+  var report = {
+    id:            nextAutoId('DRP', dailyRpts),
+    date:          today,
+    collectorId:   coll ? coll.id : session.id,
+    collectorName: coll ? coll.name : session.name,
+    totalCash:     cashTotal,
+    totalOnline:   onlineTotal,
+    totalAmount:   cashTotal+onlineTotal,
+    transactionCount: todayPays.length,
+    notes:         notes,
+    submittedAt:   nowISO(),
+    status:        'Submitted'
+  };
+  dailyRpts.push(report);
+  dbSet(KEYS.daily_reports, dailyRpts);
+
+  notify('supervisor', 'collection_submitted', 'Daily collection report submitted by '+(coll?coll.name:session.name)+' — Total: '+formatPeso(report.totalAmount), 'reports.html');
+  auditLog(session.id, session.name, 'submit_daily_report', 'DailyReport', report.id, 'Daily report submitted: '+formatPeso(report.totalAmount));
+  okEl.textContent='Daily report submitted to Supervisor.';
+  setTimeout(function(){ okEl.textContent=''; }, 4000);
+}
 </script>
 </body>
 </html>
