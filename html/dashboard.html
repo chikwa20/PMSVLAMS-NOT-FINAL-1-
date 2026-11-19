@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – Public Market Stall Vendor</title>
+  <script src="../js/app.js"></script>
+  <script>
+    (function () {
+      var session = getSession();
+      window.location.replace(session ? dashboardFor(session.role) : 'login.html');
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening your home board… <a href="login.html">Log in</a></p>
+</body>
+</html>

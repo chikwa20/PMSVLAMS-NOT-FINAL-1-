@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/system.css" />
+  <link rel="stylesheet" href="../css/collector.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collector Management – Public Market Stall Vendor</title>
+</head>
+<body class="system-page">
+
+  <div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="ri-store-2-line"></i></div>
+        <div class="sidebar-brand"><span class="sidebar-title">MarketVend</span><span class="sidebar-sub">Supervisor</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="supervisor-dashboard.html" class="nav-item"><i class="ri-dashboard-line nav-icon"></i> Dashboard</a>
+        <div class="nav-divider"></div>
+        <span class="sidebar-section-label">Management</span>
+        <a href="vendors.html"    class="nav-item"><i class="ri-group-line nav-icon"></i> Vendors</a>
+        <a href="stalls.html"     class="nav-item"><i class="ri-store-line nav-icon"></i> Stalls</a>
+        <a href="payments.html"   class="nav-item"><i class="ri-bank-card-line nav-icon"></i> Payment &amp; Billing</a>
+        <a href="utilities.html"  class="nav-item"><i class="ri-flashlight-line nav-icon"></i> Utilities</a>
+        <a href="violations.html" class="nav-item"><i class="ri-error-warning-line nav-icon"></i> Violations</a>
+        <div class="nav-divider"></div>
+        <span class="sidebar-section-label">Staff</span>
+        <a href="collector.html"  class="nav-item active"><i class="ri-user-star-line nav-icon"></i> Collectors</a>
+        <a href="reports.html"    class="nav-item"><i class="ri-bar-chart-line nav-icon"></i> Reports</a>
+        <div class="nav-divider"></div>
+        <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="ri-logout-box-line nav-icon"></i> Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title">Collector Management</h1>
+          <span class="breadcrumb">Home / Collector</span>
+        </div>
+        <div class="topbar-right">
+          <div class="user-badge"><div class="user-avatar">S</div><span class="user-info">Market Supervisor</span></div>
+          <span class="date-today" id="dateToday"></span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="search-group">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search collector by name or ID..."
+            oninput="filterCollector()"
+          />
+        </div>
+        <button class="btn-primary" onclick="showAddModal()">+ Add Collector</button>
+      </div>
+
+      <div class="table-section" style="margin:8px 28px 28px;">
+        <div class="table-header">
+          <h2 class="table-title">Collector List</h2>
+          <span class="table-note" id="collectorCount">Showing 0 records</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="collectorTable">
+            <thead>
+              <tr>
+                <th>Collector ID</th>
+                <th>Name</th>
+                <th>Position</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="collectorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  
+  <div class="modal-overlay" id="viewModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Collector Details</h3>
+        <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+      </div>
+      <div class="modal-body" id="viewModalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('viewModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="editModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Collector</h3>
+        <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-error" id="editError"></p>
+        <div class="form-group">
+          <label>Collector ID</label>
+          <input type="text" id="editId" class="form-input" readonly />
+        </div>
+        <div class="form-group">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" id="editName" class="form-input" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Position</label>
+          <select id="editPosition" class="form-input">
+            <option value="Municipal Collector">Municipal Collector</option>
+            <option value="Market Collector">Market Collector</option>
+            <option value="Market Supervisor">Market Supervisor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contact Number <span class="required">*</span></label>
+          <input type="text" id="editContact" class="form-input" placeholder="09XX-XXX-XXXX" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="editStatus" class="form-input">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary"   onclick="saveEdit()">Save Changes</button>
+        <button class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="addModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add New Collector</h3>
+        <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-error" id="addError"></p>
+        <div class="form-group">
+          <label>Collector ID <span class="required">*</span></label>
+          <input type="text" id="addId" class="form-input" placeholder="e.g. CT-003" />
+        </div>
+        <div class="form-group">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" id="addName" class="form-input" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+          <label>Position</label>
+          <select id="addPosition" class="form-input">
+            <option value="Municipal Collector">Municipal Collector</option>
+            <option value="Market Collector">Market Collector</option>
+            <option value="Market Supervisor">Market Supervisor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contact Number <span class="required">*</span></label>
+          <input type="text" id="addContact" class="form-input" placeholder="09XX-XXX-XXXX" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="addStatus" class="form-input">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary"   onclick="saveCollector()">Save Collector</button>
+        <button class="btn-secondary" onclick="closeModal('addModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="confirmModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMsg" style="font-size:14px; color:#333; line-height:1.6;"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-delete-confirm" onclick="confirmDelete()">Yes, Delete</button>
+        <button class="btn-secondary"      onclick="closeModal('confirmModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/collector.js"></script>
+  <script>
+    /* Enforce auth — only supervisor can manage collector accounts */
+    requireAuth(['supervisor']);
+  </script>
+
+</body>
+</html>

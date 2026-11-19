@@ -1,0 +1,228 @@
+"""
+auth.py — Authentication blueprint.
+Handles: login, logout, register, session check, profile update, password change.
+"""
+from flask import Blueprint, request, jsonify, session
+from werkzeug.security import generate_password_hash, check_password_hash
+from db import get_db, dict_row, dict_rows, next_id, now_str, today_str, auditlog, notify_user, notify_role
+
+auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+
+
+def _safe_user(row):
+    """Return user dict without the password field."""
+    if row is None:
+        return None
+    d = dict(row) if not isinstance(row, dict) else row
+    d.pop("password", None)
+    return d
+
+
+def _dashboard_for(role):
+    return {
+        "supervisor": "supervisor-dashboard.html",
+        "collector":  "collector-dashboard.html",
+        "vendor":     "vendor-dashboard.html",
+        "staff":      "staff-dashboard.html",
+    }.get(role, "login.html")
+
+
+# ── LOGIN ────────────────────────────────────────────────────
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    data     = request.get_json(force=True)
+    username = (data.get("username") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not username or not password:
+        return jsonify({"ok": False, "error": "Username and password are required."}), 400
+
+    conn = get_db()
+    row  = conn.execute(
+        "SELECT * FROM users WHERE LOWER(username)=?", (username,)
+    ).fetchone()
+
+    if not row:
+        conn.close()
+        return jsonify({"ok": False, "error": "Invalid username or password."}), 401
+
+    user = dict(row)
+    if not check_password_hash(user["password"], password):
+        conn.close()
+        return jsonify({"ok": False, "error": "Invalid username or password."}), 401
+
+    if user["status"] != "Active":
+        conn.close()
+        return jsonify({"ok": False, "error": "Your account is inactive. Contact the administrator."}), 403
+
+    # Write Flask server-side session
+    session["user_id"]   = user["id"]
+    session["user_name"] = user["name"]
+    session["user_role"] = user["role"]
+
+    auditlog(conn, user["id"], user["name"], "login", "User", user["id"], "User logged in.")
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        "ok":       True,
+        "user":     _safe_user(user),
+        "redirect": _dashboard_for(user["role"]),
+    })
+
+
+# ── LOGOUT ───────────────────────────────────────────────────
+@auth_bp.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return jsonify({"ok": True})
+
+
+# ── SESSION CHECK ────────────────────────────────────────────
+@auth_bp.route("/me", methods=["GET"])
+def me():
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify({"ok": False, "error": "Not authenticated."}), 401
+
+    conn = get_db()
+    row  = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    conn.close()
+    if not row:
+        session.clear()
+        return jsonify({"ok": False, "error": "Session expired."}), 401
+
+    return jsonify({"ok": True, "user": _safe_user(row)})
+
+
+# ── REGISTER (vendor self-registration) ─────────────────────
+@auth_bp.route("/register", methods=["POST"])
+def register():
+    data      = request.get_json(force=True)
+    name      = (data.get("name") or "").strip()
+    username  = (data.get("username") or "").strip().lower().replace(" ", "")
+    contact   = (data.get("contact") or "").strip()
+    email     = (data.get("email") or "").strip()
+    shop_type = (data.get("shopType") or "").strip()
+    password  = data.get("password") or ""
+    confirm   = data.get("confirm") or ""
+
+    if not name:
+        return jsonify({"ok": False, "error": "Full Name is required."}), 400
+    if not username or len(username) < 3:
+        return jsonify({"ok": False, "error": "Username must be at least 3 characters."}), 400
+    if len(password) < 6:
+        return jsonify({"ok": False, "error": "Password must be at least 6 characters."}), 400
+    if password != confirm:
+        return jsonify({"ok": False, "error": "Passwords do not match."}), 400
+
+    conn = get_db()
+
+    if conn.execute("SELECT id FROM users WHERE LOWER(username)=?", (username,)).fetchone():
+        conn.close()
+        return jsonify({"ok": False, "error": "That username is already taken."}), 409
+
+    uid = next_id(conn, "users", "U")
+    pw_hash = generate_password_hash(password)
+    ts = now_str()
+
+    conn.execute(
+        "INSERT INTO users(id,name,username,email,password,role,contact,address,status,created_at) "
+        "VALUES(?,?,?,?,?,'vendor',?,?,'Active',?)",
+        (uid, name, username, email, pw_hash, contact, "", ts),
+    )
+
+    # Create vendor profile placeholder
+    vid = next_id(conn, "vendors", "VND")
+    conn.execute(
+        "INSERT INTO vendors(id,name,contact,email,address,shop_type,stall_id,status,user_id,"
+        "id_status,lease_start,lease_end,created_at,updated_at) "
+        "VALUES(?,?,?,?,?,?,NULL,'Active',?,'None',NULL,NULL,?,?)",
+        (vid, name, contact, email, "", shop_type, uid, ts, ts),
+    )
+
+    notify_role(conn, "supervisor", "new_vendor_application",
+                f"New vendor registration: {name}. Awaiting ID upload.", "vendors.html")
+    auditlog(conn, uid, name, "register", "User", uid, "New vendor self-registered.")
+    conn.commit()
+    conn.close()
+
+    return jsonify({"ok": True, "message": "Account created! Please log in and upload your government ID."})
+
+
+# ── PROFILE UPDATE ───────────────────────────────────────────
+@auth_bp.route("/profile", methods=["PUT"])
+def update_profile():
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify({"ok": False, "error": "Not authenticated."}), 401
+
+    data    = request.get_json(force=True)
+    name    = (data.get("name") or "").strip()
+    email   = (data.get("email") or "").strip()
+    contact = (data.get("contact") or "").strip()
+    address = (data.get("address") or "").strip()
+
+    if not name:
+        return jsonify({"ok": False, "error": "Name is required."}), 400
+
+    conn = get_db()
+    conn.execute(
+        "UPDATE users SET name=?,email=?,contact=?,address=?,updated_at=? WHERE id=?",
+        (name, email, contact, address, now_str(), uid),
+    ) if _col_exists(conn, "users", "updated_at") else \
+    conn.execute(
+        "UPDATE users SET name=?,email=?,contact=?,address=? WHERE id=?",
+        (name, email, contact, address, uid),
+    )
+    # Keep vendor name in sync if this user is a vendor
+    conn.execute("UPDATE vendors SET name=?,contact=?,email=?,updated_at=? WHERE user_id=?",
+                 (name, contact, email, now_str(), uid))
+    auditlog(conn, uid, name, "update_profile", "User", uid, "Profile updated.")
+    conn.commit()
+
+    # Refresh session name
+    session["user_name"] = name
+    row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    conn.close()
+    return jsonify({"ok": True, "user": _safe_user(row)})
+
+
+def _col_exists(conn, table, col):
+    info = conn.execute(f"PRAGMA table_info({table})").fetchall()
+    return any(r["name"] == col for r in info)
+
+
+# ── CHANGE PASSWORD ──────────────────────────────────────────
+@auth_bp.route("/change-password", methods=["POST"])
+def change_password():
+    uid = session.get("user_id")
+    if not uid:
+        return jsonify({"ok": False, "error": "Not authenticated."}), 401
+
+    data        = request.get_json(force=True)
+    current_pw  = data.get("current") or ""
+    new_pw      = data.get("new") or ""
+    confirm_pw  = data.get("confirm") or ""
+
+    if len(new_pw) < 6:
+        return jsonify({"ok": False, "error": "New password must be at least 6 characters."}), 400
+    if new_pw != confirm_pw:
+        return jsonify({"ok": False, "error": "Passwords do not match."}), 400
+
+    conn = get_db()
+    row  = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"ok": False, "error": "User not found."}), 404
+
+    if not check_password_hash(dict(row)["password"], current_pw):
+        conn.close()
+        return jsonify({"ok": False, "error": "Current password is incorrect."}), 403
+
+    conn.execute("UPDATE users SET password=? WHERE id=?",
+                 (generate_password_hash(new_pw), uid))
+    auditlog(conn, uid, session.get("user_name", ""), "change_password", "User", uid, "Password changed.")
+    conn.commit()
+    conn.close()
+    return jsonify({"ok": True, "message": "Password changed successfully."})

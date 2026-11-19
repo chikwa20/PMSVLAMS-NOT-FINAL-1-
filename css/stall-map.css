@@ -1,0 +1,152 @@
+/* ================================================
+   stall-map.css — Interactive stall map styles.
+   Used by: index.html, supervisor-dashboard.html,
+            collector-dashboard.html
+   Requires: base.css
+   ================================================ */
+
+/* ---- MAP LEGEND ---- */
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.map-filters { padding: 0 0 6px; }
+
+/* ---- MAP DETAIL PANEL ---- */
+.map-detail-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 13px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stall-detail-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-size: 13px;
+  box-shadow: var(--shadow-sm);
+}
+
+.map-detail-header {
+  display: flex;
+  align-items: center;
+  padding: 0 0 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.map-detail-code {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -.3px;
+}
+
+.map-detail-row {
+  display: flex;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.map-detail-row:last-child { border-bottom: none; }
+
+.map-detail-label {
+  font-weight: 700;
+  color: var(--text-muted);
+  width: 90px;
+  flex-shrink: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+}
+
+.map-detail-value { color: var(--text-main); flex: 1; }
+
+/* ---- MAP COUNT BADGES ---- */
+.map-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+}
+
+.map-count-green  { background: #dcfce7; color: #15803d; border-color: #86efac; }
+.map-count-red    { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.map-count-yellow { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+
+/* ---- SVG STALL DOTS ---- */
+.stall-dot { transition: r .15s, opacity .15s; }
+.stall-dot-g:hover .stall-dot { opacity: .85; }
+
+/* ---- PUBLIC LANDING PAGE MAP SECTION ---- */
+.stall-map-section {
+  background: #fff;
+  padding: 64px 28px;
+  border-top: 1px solid var(--border);
+}
+
+.stall-map-layout {
+  display: flex;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+
+.stall-map-canvas {
+  flex: 1;
+  min-width: 280px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stall-map-panel {
+  width: 260px;
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: none;
+}
+
+.stall-count-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  justify-content: center;
+}

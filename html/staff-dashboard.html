@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/system.css" />
+  <link rel="stylesheet" href="../css/staff-dashboard.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Dashboard – PMSVS</title>
+</head>
+<body class="system-page">
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><i class="ri-team-line"></i></div>
+      <div class="sidebar-brand">
+        <span class="sidebar-title">MarketVend</span>
+        <span class="sidebar-sub">Staff</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="staff-dashboard.html" class="nav-item active">
+        <i class="ri-dashboard-line nav-icon"></i> Dashboard
+      </a>
+      <div class="nav-divider"></div>
+      <span class="sidebar-section-label">Management</span>
+      <a href="vendors.html" class="nav-item">
+        <i class="ri-group-line nav-icon"></i> Vendors
+      </a>
+      <a href="stalls.html" class="nav-item">
+        <i class="ri-store-line nav-icon"></i> Stalls
+      </a>
+      <a href="leases.html" class="nav-item">
+        <i class="ri-file-text-line nav-icon"></i> Leases
+      </a>
+      <a href="utilities.html" class="nav-item" id="navUtilities">
+        <i class="ri-flashlight-line nav-icon"></i> Utilities
+      </a>
+      <a href="violations.html" class="nav-item">
+        <i class="ri-error-warning-line nav-icon"></i> Violations
+      </a>
+      <div class="nav-divider"></div>
+      <span class="sidebar-section-label">Reports</span>
+      <a href="vendor-reports.html" class="nav-item">
+        <i class="ri-flag-line nav-icon"></i> Vendor Reports
+      </a>
+      <div class="nav-divider"></div>
+      <a href="notifications.html" class="nav-item">
+        <i class="ri-notification-3-line nav-icon"></i> Notifications
+        <span id="sidebarNotifBadge" class="sidebar-notif-badge" style="display:none;">0</span>
+      </a>
+      <div class="nav-divider"></div>
+      <a href="#" class="nav-item nav-logout" onclick="logout()">
+        <i class="ri-logout-box-line nav-icon"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Staff Dashboard</h1>
+        <span class="breadcrumb">Home / Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <!-- Notification Bell -->
+        <div class="notif-bell-wrap" style="position:relative;">
+          <a href="notifications.html" id="notifBell" class="notif-bell" title="Notifications">
+            <i class="ri-notification-3-line"></i>
+            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+          </a>
+        </div>
+        <!-- Profile Dropdown -->
+        <div class="profile-menu-wrap" style="position:relative;">
+          <button id="profileMenuTrigger" class="user-badge" style="background:none;border:1px solid var(--border);cursor:pointer;">
+            <div class="user-avatar" id="avatarInitial">S</div>
+            <span class="user-info" id="userInfo">Staff</span>
+            <i class="ri-arrow-down-s-line" style="font-size:14px;color:var(--text-muted);"></i>
+          </button>
+          <div id="profileDropdownMenu" class="profile-dropdown" style="display:none;">
+            <a href="profile.html" class="profile-dd-item"><i class="ri-user-line"></i> My Profile</a>
+            <a href="notifications.html" class="profile-dd-item"><i class="ri-notification-3-line"></i> Notification Settings</a>
+            <div class="profile-dd-divider"></div>
+            <a href="#" class="profile-dd-item profile-dd-logout" onclick="logout()"><i class="ri-logout-box-line"></i> Logout</a>
+          </div>
+        </div>
+        <span class="date-today" id="dateToday"></span>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="cards-grid" id="staffStatsGrid"></div>
+
+    <!-- EXPIRING LEASES + PENDING VENDOR REPORTS -->
+    <div style="display:flex;flex-wrap:wrap;gap:20px;padding:16px 28px 28px;">
+
+      <div class="table-section" style="flex:1;min-width:280px;margin:0;">
+        <div class="table-header">
+          <h2 class="table-title"><i class="ri-time-line" style="color:#f97316;margin-right:6px;"></i>Leases Expiring Soon</h2>
+          <a href="leases.html" style="font-size:12px;color:var(--green);font-weight:600;">View All</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Vendor</th><th>Stall</th><th>Expires</th><th>Days Left</th></tr></thead>
+            <tbody id="expiringLeasesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-section" style="flex:1;min-width:280px;margin:0;">
+        <div class="table-header">
+          <h2 class="table-title"><i class="ri-flag-line" style="color:#3b82f6;margin-right:6px;"></i>Vendor Reports</h2>
+          <a href="vendor-reports.html" style="font-size:12px;color:var(--green);font-weight:600;">View All</a>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Submitted</th></tr></thead>
+            <tbody id="vendorReportsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECENT VIOLATIONS -->
+    <div class="table-section" style="margin:0 28px 28px;">
+      <div class="table-header">
+        <h2 class="table-title">Recent Violations</h2>
+        <a href="violations.html" style="font-size:12px;color:var(--green);font-weight:600;">View All</a>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Violation ID</th><th>Vendor</th><th>Stall</th><th>Type</th><th>Fine</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="recentViolationsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="../js/app.js"></script>
+<script>
+  var session = requireAuth(['staff','supervisor']);
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var stalls      = dbGet(KEYS.stalls,    SEED_STALLS);
+    var vendors     = dbGet(KEYS.vendors,   SEED_VENDORS);
+    var leases      = dbGet(KEYS.leases,    SEED_LEASES);
+    var violations  = dbGet(KEYS.violations,SEED_VIOLATIONS);
+    var bills       = dbGet(KEYS.bills,     SEED_BILLS);
+    var utilities   = dbGet(KEYS.utilities, SEED_UTILITIES);
+    var vreports    = dbGet(KEYS.vendor_reports, SEED_VENDOR_REPORTS);
+    var today       = todayISO();
+
+    // Stats
+    var totalVendors = vendors.filter(function(v){ return v.status==='Active'; }).length;
+    var totalStalls  = stalls.length;
+    var occupied     = stalls.filter(function(s){ return s.status==='Occupied'; }).length;
+    var available    = stalls.filter(function(s){ return s.status==='Available'; }).length;
+    var reserved     = stalls.filter(function(s){ return s.status==='Reserved'; }).length;
+
+    var expiring = leases.filter(function(l){
+      if (l.status !== 'Active') return false;
+      var diff = Math.ceil((new Date(l.endDate+'T00:00:00') - new Date(today)) / 86400000);
+      return diff >= 0 && diff <= 30;
+    }).length;
+
+    var openViol = violations.filter(function(v){ return v.status==='Open'; }).length;
+    var openReports = vreports.filter(function(r){ return r.status !== 'Resolved'; }).length;
+
+    var unpaidUtils = utilities.filter(function(u){ return u.status !== 'Paid'; }).length;
+
+    document.getElementById('staffStatsGrid').innerHTML = [
+      card('ri-group-line',           'Active Vendors',    totalVendors, 'Registered & active',       'card-blue', 'vendors.html'),
+      card('ri-store-line',           'Total Stalls',      totalStalls,  occupied+' occupied, '+available+' available', '', 'stalls.html'),
+      card('ri-file-text-line',       'Expiring Leases',   expiring,     'Within 30 days',            expiring > 0 ? 'card-orange' : 'card-green', 'leases.html'),
+      card('ri-flashlight-line',      'Utilities',         unpaidUtils,  'Unpaid water & power bills', unpaidUtils > 0 ? 'card-orange' : 'card-green', 'utilities.html'),
+      card('ri-error-warning-line',   'Open Violations',   openViol,     'Unresolved violations',     openViol > 0 ? 'card-red' : 'card-green', 'violations.html'),
+      card('ri-flag-line',            'Open Reports',      openReports,  'Vendor submissions',        openReports > 0 ? 'card-blue' : 'card-green', 'vendor-reports.html')
+    ].join('');
+
+    // Expiring leases table
+    var eb = '';
+    var expiringList = leases.filter(function(l){
+      if (l.status !== 'Active') return false;
+      var diff = Math.ceil((new Date(l.endDate+'T00:00:00') - new Date(today)) / 86400000);
+      return diff >= 0 && diff <= 30;
+    });
+    if (expiringList.length) {
+      expiringList.forEach(function(l){
+        var v = vendors.find(function(x){ return x.id===l.vendorId; });
+        var s = stalls.find(function(x){ return x.id===l.stallId; });
+        var diff = Math.ceil((new Date(l.endDate+'T00:00:00') - new Date(today)) / 86400000);
+        var cls = diff <= 7 ? 'badge-inactive' : 'badge-warning';
+        eb += '<tr><td>'+escHtml(v?v.name:'—')+'</td><td>'+escHtml(s?s.number:'—')+'</td><td>'+escHtml(l.endDate)+'</td><td><span class="badge '+cls+'">'+diff+' days</span></td></tr>';
+      });
+    } else {
+      eb = '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:16px;">No leases expiring soon</td></tr>';
+    }
+    document.getElementById('expiringLeasesBody').innerHTML = eb;
+
+    // Vendor reports table
+    var rb = '';
+    vreports.slice(-5).reverse().forEach(function(r){
+      var scls = r.status==='Resolved'?'badge-active':r.status==='In Progress'?'badge-warning':'badge-pending';
+      rb += '<tr><td>'+escHtml(r.title)+'</td><td>'+escHtml(r.category)+'</td><td><span class="badge '+scls+'">'+escHtml(r.status)+'</span></td><td>'+escHtml(r.submittedAt)+'</td></tr>';
+    });
+    document.getElementById('vendorReportsBody').innerHTML = rb || '<tr><td colspan="4" style="text-align:center;color:#aaa;padding:16px;">No reports yet</td></tr>';
+
+    // Recent violations
+    var vb = '';
+    violations.slice(-6).reverse().forEach(function(v){
+      var vnd = vendors.find(function(x){ return x.id===v.vendorId; });
+      var stl = stalls.find(function(x){ return x.id===v.stallId; });
+      var sc  = v.status==='Resolved'?'badge-active':v.status==='Open'?'badge-inactive':'badge-warning';
+      vb += '<tr><td>'+escHtml(v.id)+'</td><td>'+escHtml(vnd?vnd.name:'—')+'</td><td>'+escHtml(stl?stl.number:'—')+'</td><td>'+escHtml(v.type)+'</td><td>'+formatPeso(v.fine)+'</td><td><span class="badge '+sc+'">'+escHtml(v.status)+'</span></td><td>'+escHtml(v.date)+'</td></tr>';
+    });
+    document.getElementById('recentViolationsBody').innerHTML = vb || '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:16px;">No violations</td></tr>';
+
+    // Sidebar notif badge
+    var cnt = getUnreadCount(session.id);
+    var sb = document.getElementById('sidebarNotifBadge');
+    if (sb && cnt > 0) { sb.textContent = cnt > 9 ? '9+' : cnt; sb.style.display = 'inline-flex'; }
+  });
+
+  function card(icon, label, val, sub, cls, href) {
+    var body = '<i class="'+icon+' card-icon"></i><div class="card-label">'+escHtml(label)+'</div><div class="card-value">'+val+'</div><div class="card-sub">'+escHtml(sub)+'</div>';
+    if (href) {
+      return '<a class="card card-link '+(cls||'')+'" href="'+href+'">'+body+'</a>';
+    }
+    return '<div class="card '+(cls||'')+'">'+body+'</div>';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* ================================================
+   index.css — Page-specific overrides for index.html.
+   Sets the hero background photo and its overlay tint.
+   Requires: base.css, landing.css, stall-map.css
+   ================================================ */
+
+.hero {
+  background-color: #0f1f3d;
+  background-image: url('../image/Screenshot 2026-10-17 131502.png');
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+
+.hero::before {
+  background: rgba(15, 61, 28, 0.72) !important;
+  pointer-events: none;
+}

@@ -1,0 +1,731 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/system.css" />
+  <link rel="stylesheet" href="../css/vendor-dashboard.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard – PMSVS</title>
+</head>
+<body class="system-page">
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><i class="ri-store-line"></i></div>
+      <div class="sidebar-brand">
+        <span class="sidebar-title">MarketVend</span>
+        <span class="sidebar-sub">Vendor Portal</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="vendor-dashboard.html" class="nav-item active">
+        <i class="ri-dashboard-line nav-icon"></i> Dashboard
+      </a>
+      <div class="nav-divider"></div>
+      <span class="sidebar-section-label">My Account</span>
+      <a href="#" class="nav-item" onclick="switchSection('secLease',this)">
+        <i class="ri-file-text-line nav-icon"></i> My Lease
+      </a>
+      <a href="#" class="nav-item" onclick="switchSection('secPay',this)">
+        <i class="ri-bank-card-line nav-icon"></i> Pay Bills
+      </a>
+      <a href="#" class="nav-item" onclick="switchSection('secUtilities',this)">
+        <i class="ri-flashlight-line nav-icon"></i> Utilities
+      </a>
+      <a href="#" class="nav-item" onclick="switchSection('secPenalties',this)">
+        <i class="ri-error-warning-line nav-icon"></i> Penalties
+      </a>
+      <a href="#" class="nav-item" onclick="switchSection('secReports',this)">
+        <i class="ri-flag-line nav-icon"></i> Reports
+      </a>
+      <a href="#" class="nav-item" onclick="switchSection('secHistory',this)">
+        <i class="ri-receipt-line nav-icon"></i> Payment History
+      </a>
+      <div class="nav-divider"></div>
+      <a href="notifications.html" class="nav-item">
+        <i class="ri-notification-3-line nav-icon"></i> Notifications
+        <span id="sidebarNotifBadge" class="sidebar-notif-badge" style="display:none;">0</span>
+      </a>
+      <div class="nav-divider"></div>
+      <a href="#" class="nav-item nav-logout" onclick="logout()">
+        <i class="ri-logout-box-line nav-icon"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Vendor Dashboard</h1>
+        <span class="breadcrumb" id="pageBreadcrumb">Home / My Account</span>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-bell-wrap" style="position:relative;">
+          <a href="notifications.html" id="notifBell" class="notif-bell" title="Notifications">
+            <i class="ri-notification-3-line"></i>
+            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+          </a>
+        </div>
+        <div class="profile-menu-wrap" style="position:relative;">
+          <button id="profileMenuTrigger" class="user-badge" style="background:none;border:1px solid var(--border);cursor:pointer;">
+            <div class="user-avatar">V</div>
+            <span class="user-info" id="userInfo">Vendor</span>
+            <i class="ri-arrow-down-s-line" style="font-size:14px;color:var(--text-muted);"></i>
+          </button>
+          <div id="profileDropdownMenu" class="profile-dropdown" style="display:none;">
+            <a href="profile.html" class="profile-dd-item"><i class="ri-user-line"></i> My Profile</a>
+            <a href="notifications.html" class="profile-dd-item"><i class="ri-notification-3-line"></i> Notifications</a>
+            <div class="profile-dd-divider"></div>
+            <a href="#" class="profile-dd-item profile-dd-logout" onclick="logout()"><i class="ri-logout-box-line"></i> Logout</a>
+          </div>
+        </div>
+        <span class="date-today" id="dateToday"></span>
+      </div>
+    </div>
+
+    <!-- SECTIONS (one visible at a time) -->
+
+    <!-- ======= DASHBOARD HOME ======= -->
+    <div id="secDashboard">
+      <div class="cards-grid" id="vendorStatsGrid"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:20px;padding:16px 28px 28px;">
+        <div class="table-section" style="flex:2;min-width:280px;margin:0;">
+          <div class="table-header">
+            <h2 class="table-title">My Outstanding Bills</h2>
+            <button class="btn-primary" style="padding:5px 14px;font-size:12px;" onclick="switchSection('secPay',null)">Pay Now</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Bill ID</th><th>Type</th><th>Period</th><th>Amount</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead>
+              <tbody id="outstandingBillsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="table-section" style="flex:1;min-width:240px;margin:0;">
+          <div class="table-header"><h2 class="table-title">My Stall</h2></div>
+          <div class="modal-body" id="stallInfoBox" style="padding:16px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= MY LEASE ======= -->
+    <div id="secLease" style="display:none;padding:24px 28px;">
+      <div id="leaseContent"></div>
+    </div>
+
+    <!-- ======= PAY BILLS ======= -->
+    <div id="secPay" style="display:none;">
+      <div class="controls-bar">
+        <div class="search-group">
+          <input type="text" id="paySearch" class="search-input" placeholder="Search bills…" oninput="renderPayBills()" />
+        </div>
+        <select id="payTypeFilter" class="form-input" style="width:150px;" onchange="renderPayBills()">
+          <option value="">All Types</option>
+          <option value="Rent">Rent</option>
+          <option value="Market Fee">Market Fee</option>
+          <option value="Utility">Utility</option>
+          <option value="Penalty">Penalty</option>
+        </select>
+      </div>
+      <div class="table-section" style="margin:8px 28px 28px;">
+        <div class="table-header"><h2 class="table-title">My Bills &amp; Balances</h2><span class="table-note" id="payBillCount"></span></div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Bill ID</th><th>Type</th><th>Period</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="payBillsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= UTILITIES ======= -->
+    <div id="secUtilities" style="display:none;">
+      <div class="table-section" style="margin:24px 28px 28px;">
+        <div class="table-header"><h2 class="table-title">Water &amp; Electricity Bills</h2></div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Bill ID</th><th>Type</th><th>Period</th><th>Prev Reading</th><th>Curr Reading</th><th>Usage</th><th>Rate</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead>
+            <tbody id="utilitiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PENALTIES ======= -->
+    <div id="secPenalties" style="display:none;">
+      <div class="table-section" style="margin:24px 28px 28px;">
+        <div class="table-header"><h2 class="table-title">Penalty Notices</h2></div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Violation ID</th><th>Type</th><th>Severity</th><th>Fine</th><th>Paid</th><th>Balance</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="penaltiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= REPORTS ======= -->
+    <div id="secReports" style="display:none;padding:24px 28px;">
+      <div style="display:flex;flex-wrap:wrap;gap:20px;">
+        <!-- Submit Report -->
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;flex:1;min-width:280px;box-shadow:var(--shadow-sm);">
+          <h3 style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:14px;"><i class="ri-add-circle-line" style="margin-right:6px;"></i>Submit a Report</h3>
+          <p class="form-error" id="reportFormError"></p>
+          <p class="form-success" id="reportFormSuccess"></p>
+          <div class="form-group"><label>Title <span class="required">*</span></label><input type="text" id="rTitle" class="form-input" placeholder="Short description of the issue" /></div>
+          <div class="form-group">
+            <label>Category <span class="required">*</span></label>
+            <select id="rCategory" class="form-input">
+              <option value="">— Select —</option>
+              <option>Repair</option><option>Cleanliness</option><option>Safety</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Description <span class="required">*</span></label><textarea id="rDescription" class="form-input" rows="3" placeholder="Describe the issue in detail…"></textarea></div>
+          <div class="form-group"><label>Photo (optional)</label><input type="file" id="rPhoto" class="form-input" accept="image/*" /></div>
+          <button class="btn-primary" onclick="submitVendorReport()"><i class="ri-send-plane-line"></i> Submit Report</button>
+        </div>
+        <!-- My Reports -->
+        <div class="table-section" style="flex:1;min-width:280px;margin:0;">
+          <div class="table-header"><h2 class="table-title">My Submitted Reports</h2></div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Staff Note</th><th>Date</th></tr></thead>
+              <tbody id="myReportsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PAYMENT HISTORY ======= -->
+    <div id="secHistory" style="display:none;">
+      <div class="controls-bar">
+        <div class="search-group">
+          <input type="text" id="histSearch" class="search-input" placeholder="Search receipts…" oninput="renderHistory()" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="date" id="histFrom" class="form-input" style="width:145px;" onchange="renderHistory()" />
+          <input type="date" id="histTo"   class="form-input" style="width:145px;" onchange="renderHistory()" />
+        </div>
+      </div>
+      <div class="table-section" style="margin:8px 28px 28px;">
+        <div class="table-header"><h2 class="table-title">Payment History &amp; Receipts</h2><span class="table-note" id="histCount"></span></div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead><tr><th>Receipt No.</th><th>Type</th><th>Period</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PAY MODAL (submit payment reference for online / generate slip for cash) -->
+<div class="modal-overlay" id="payModal" style="display:none;">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><h3 id="payModalTitle">Pay Bill</h3><button class="modal-close" onclick="closeModal('payModal')">✕</button></div>
+    <div class="modal-body">
+      <p class="form-error" id="payModalError"></p>
+      <div id="payBillInfo" style="background:var(--surface);padding:10px;border-radius:var(--radius-sm);margin-bottom:14px;font-size:13px;"></div>
+      <input type="hidden" id="payBillKey" />
+      <div class="form-group">
+        <label>Payment Mode <span class="required">*</span></label>
+        <select id="payMethodSel" class="form-input" onchange="onVendorMethodChange()">
+          <option value="Cash">Cash (pay at collector's window)</option>
+          <option value="GCash">GCash</option>
+          <option value="Maya">Maya</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount to Pay (₱) <span class="required">*</span></label>
+        <input type="number" id="payAmountInp" class="form-input" min="1" />
+      </div>
+      <div id="onlinePaySection" style="display:none;">
+        <div class="form-group"><label>Reference Number <span class="required">*</span></label><input type="text" id="payRefInp" class="form-input" placeholder="GCash / Maya / Bank ref #" /></div>
+        <div class="form-group">
+          <label>Payment Proof (screenshot) <span class="required">*</span></label>
+          <input type="file" id="payProofFile" class="form-input" accept="image/*,.pdf" />
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);"><i class="ri-information-line"></i> Payment will remain <strong>Pending</strong> until the collector confirms it.</p>
+      </div>
+      <div id="cashSlipSection" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:var(--radius-sm);padding:12px;font-size:12px;color:#166534;">
+        <i class="ri-information-line"></i> <strong>Cash Payment:</strong> Bring this slip to the collector's window. Your bill will be updated once the collector records the payment.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="submitVendorPay()">Submit Payment</button>
+      <button class="btn-secondary" onclick="closeModal('payModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="rcpModal" style="display:none;">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header" style="background:#166534;"><h3><i class="ri-receipt-line" style="margin-right:6px;"></i>Receipt</h3><button class="modal-close" onclick="closeModal('rcpModal')">✕</button></div>
+    <div class="modal-body" id="rcpBody" style="font-size:13px;"></div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="window.print()"><i class="ri-printer-line"></i> Print</button>
+      <button class="btn-secondary" onclick="closeModal('rcpModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENEW REQUEST MODAL -->
+<div class="modal-overlay" id="renewRequestModal" style="display:none;">
+  <div class="modal">
+    <div class="modal-header"><h3>Request Lease Renewal</h3><button class="modal-close" onclick="closeModal('renewRequestModal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Your renewal request will be sent to the market supervisor for processing.</p>
+      <div class="form-group"><label>Message (optional)</label><textarea id="renewReqMsg" class="form-input" rows="2" placeholder="Any notes for the supervisor…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <input type="hidden" id="renewReqLeaseId" />
+      <button class="btn-primary" onclick="confirmRenewRequest()">Send Request</button>
+      <button class="btn-secondary" onclick="closeModal('renewRequestModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="../js/app.js"></script>
+<script>
+var session = requireAuth(['vendor']);
+var _vendor = null;
+
+document.addEventListener('DOMContentLoaded', function(){
+  var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+  _vendor = vendors.find(function(v){ return v.userId === session.id; });
+
+  var cnt = getUnreadCount(session.id);
+  var sb  = document.getElementById('sidebarNotifBadge');
+  if (sb && cnt>0){ sb.textContent=cnt>9?'9+':cnt; sb.style.display='inline-flex'; }
+
+  // Set history date defaults
+  document.getElementById('histFrom').value = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0,10);
+  document.getElementById('histTo').value   = todayISO();
+
+  renderDashboard();
+});
+
+/* ---- SECTION SWITCHER ---- */
+function switchSection(id, navEl) {
+  ['secDashboard','secLease','secPay','secUtilities','secPenalties','secReports','secHistory'].forEach(function(s){
+    document.getElementById(s).style.display = 'none';
+  });
+  document.getElementById(id).style.display = 'block';
+
+  var titles = { secDashboard:'Dashboard', secLease:'My Lease', secPay:'Pay Bills', secUtilities:'My Utilities',
+                 secPenalties:'My Penalties', secReports:'My Reports', secHistory:'Payment History' };
+  document.getElementById('pageTitle').textContent = titles[id] || 'Vendor Portal';
+  document.getElementById('pageBreadcrumb').textContent = 'Home / '+(titles[id]||id);
+
+  // Update sidebar active
+  document.querySelectorAll('.sidebar .nav-item').forEach(function(a){ a.classList.remove('active'); });
+  if (navEl) navEl.classList.add('active');
+  else { var first = document.querySelector('.sidebar .nav-item'); if(first) first.classList.add('active'); }
+
+  // Lazy-render sections
+  if (id==='secLease')      renderLease();
+  if (id==='secPay')        renderPayBills();
+  if (id==='secUtilities')  renderUtilities();
+  if (id==='secPenalties')  renderPenalties();
+  if (id==='secReports')    renderMyReports();
+  if (id==='secHistory')    renderHistory();
+}
+
+/* ---- DASHBOARD ---- */
+function renderDashboard() {
+  if (!_vendor) {
+    document.getElementById('secDashboard').innerHTML =
+      '<div style="padding:40px;text-align:center;"><i class="ri-store-line" style="font-size:48px;color:var(--green);opacity:.3;display:block;margin-bottom:16px;"></i><p style="color:var(--text-muted);">No vendor profile is linked to your account. Please contact the Market Supervisor.</p></div>';
+    return;
+  }
+  var stalls    = dbGet(KEYS.stalls,     SEED_STALLS);
+  var bills     = dbGet(KEYS.bills,      SEED_BILLS);
+  var utls      = dbGet(KEYS.utilities,  SEED_UTILITIES);
+  var viols     = dbGet(KEYS.violations, SEED_VIOLATIONS);
+  var receipts  = dbGet(KEYS.receipts,   SEED_RECEIPTS);
+  var leases    = dbGet(KEYS.leases,     SEED_LEASES);
+  var stall     = _vendor.stallId ? stalls.find(function(s){ return s.id===_vendor.stallId; }) : null;
+  var myBills   = bills.filter(function(b){ return b.vendorId===_vendor.id; });
+  var myUtl     = utls.filter(function(u){ return u.vendorId===_vendor.id; });
+  var myViols   = viols.filter(function(v){ return v.vendorId===_vendor.id; });
+  var myReceipts= receipts.filter(function(r){ return r.vendorId===_vendor.id; });
+  var outstanding= myBills.reduce(function(s,b){ return s+(b.amount-b.paid);},0);
+  var utilOwed  = myUtl.filter(function(u){ return u.status!=='Paid'; }).reduce(function(s,u){ return s+(u.amount-u.paid);},0);
+  var totalPaid = myReceipts.reduce(function(s,r){ return s+r.amount;},0);
+  var openViol  = myViols.filter(function(v){ return v.status!=='Resolved'; }).length;
+  var myLease   = leases.filter(function(l){ return l.vendorId===_vendor.id && l.status==='Active'; }).slice(-1)[0];
+  var lsStatus  = myLease ? leaseStatus(myLease.endDate) : '—';
+  var daysLeft  = myLease ? Math.max(0,Math.ceil((new Date(myLease.endDate+'T00:00:00')-new Date(todayISO()))/86400000)) : 0;
+
+  document.getElementById('vendorStatsGrid').innerHTML = [
+    vc('ri-store-line',              'My Stall',        stall?stall.number:'Unassigned', stall?(stall.section+' — '+stall.length+'m×'+stall.width+'m'):'No stall assigned', ''),
+    vc('ri-file-text-line',          'Lease Status',    lsStatus, myLease?('Ends '+myLease.endDate+' — '+daysLeft+' days left'):'No active lease', lsStatus==='Expiring Soon'?'card-orange':lsStatus==='Expired'?'card-red':'card-blue'),
+    vc('ri-money-dollar-circle-line','Total Paid',      formatPeso(totalPaid), myReceipts.length+' payments', 'card-green'),
+    vc('ri-alarm-warning-line',      'Outstanding',     formatPeso(outstanding), 'Rent & market fees', outstanding>0?'card-orange':'card-green'),
+    vc('ri-flashlight-line',         'Utility Balance', formatPeso(utilOwed), 'Water & electricity', utilOwed>0?'card-orange':'card-green'),
+    vc('ri-error-warning-line',      'Open Penalties',  openViol, 'Unresolved violations', openViol>0?'card-red':'card-green')
+  ].join('');
+
+  // Outstanding bills table
+  var unpaid = myBills.filter(function(b){ return b.status!=='Paid'; });
+  var tb='';
+  unpaid.forEach(function(b){
+    var bal = b.amount-b.paid;
+    var scls = b.status==='Overdue'?'badge-inactive':b.status==='Unpaid'?'badge-pending':'badge-warning';
+    tb += '<tr>'+'<td>'+escHtml(b.id)+'</td><td>'+escHtml(b.type)+'</td><td>'+escHtml(b.period)+'</td><td>'+formatPeso(b.amount)+'</td><td style="color:#dc2626;font-weight:700;">'+formatPeso(bal)+'</td><td>'+escHtml(b.dueDate)+'</td><td><span class="badge '+scls+'">'+escHtml(b.status)+'</span></td></tr>';
+  });
+  document.getElementById('outstandingBillsBody').innerHTML = tb || '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:14px;">All bills paid!</td></tr>';
+
+  // Stall info
+  var si='';
+  if (stall) {
+    si += dr2('Stall Code',  stall.number) + dr2('Section', stall.section) +
+          dr2('Size', stall.length+'m × '+stall.width+'m') + dr2('Monthly Rate', formatPeso(stall.rate));
+    var ps = stallPaymentStatus(_vendor.id);
+    var psCls = ps==='Paid'?'badge-active':ps==='Overdue'?'badge-inactive':ps==='Unpaid'?'badge-pending':'badge-warning';
+    si += '<div class="staff-detail-row"><span class="staff-detail-label">Payment</span><span class="staff-detail-value"><span class="badge '+psCls+'">'+ps+'</span></span></div>';
+  } else {
+    si = '<p style="color:var(--text-muted);font-size:13px;">No stall assigned yet.</p>';
+  }
+  document.getElementById('stallInfoBox').innerHTML = si;
+}
+
+function vc(icon,label,val,sub,cls){
+  return '<div class="card '+cls+'"><i class="'+icon+' card-icon"></i><div class="card-label">'+escHtml(label)+'</div><div class="card-value" style="font-size:20px;">'+val+'</div><div class="card-sub">'+escHtml(sub)+'</div></div>';
+}
+function dr2(label,val){
+  return '<div class="staff-detail-row"><span class="staff-detail-label">'+escHtml(label)+'</span><span class="staff-detail-value">'+escHtml(val)+'</span></div>';
+}
+
+/* ---- MY LEASE ---- */
+function renderLease() {
+  if (!_vendor) { document.getElementById('leaseContent').innerHTML='<p>No vendor profile.</p>'; return; }
+  var leases = dbGet(KEYS.leases, SEED_LEASES);
+  var stalls = dbGet(KEYS.stalls, SEED_STALLS);
+  var myLeases= leases.filter(function(l){ return l.vendorId===_vendor.id; });
+  var active  = myLeases.filter(function(l){ return l.status==='Active'; }).slice(-1)[0];
+  var html = '';
+
+  if (active) {
+    var s    = stalls.find(function(x){ return x.id===active.stallId; });
+    var ls   = leaseStatus(active.endDate);
+    var lsCls= ls==='Active'?'badge-active':ls==='Expiring Soon'?'badge-warning':'badge-inactive';
+    var days = Math.ceil((new Date(active.endDate+'T00:00:00')-new Date(todayISO()))/86400000);
+    html += '<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;max-width:560px;box-shadow:var(--shadow-sm);margin-bottom:20px;">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;"><h3 style="font-size:15px;font-weight:700;color:var(--navy);">Active Lease Contract</h3><span class="badge '+lsCls+'">'+ls+'</span></div>';
+    html += dr2('Lease ID',     active.id);
+    html += dr2('Stall',        s?(s.number+' — '+s.section):'—');
+    html += dr2('Start Date',   formatDate(active.startDate));
+    html += dr2('End Date',     formatDate(active.endDate));
+    html += dr2('Monthly Rate', formatPeso(active.monthlyRate));
+    html += dr2('Days Remaining', days>=0 ? days+' days' : 'Expired');
+    html += dr2('Notes',        active.notes||'—');
+    html += '</div>';
+
+    if (ls === 'Expiring Soon' || days <= 60) {
+      html += '<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;font-size:13px;display:flex;align-items:center;gap:10px;">' +
+              '<i class="ri-time-line" style="font-size:20px;color:#92400e;"></i>' +
+              '<div><strong>Lease Expiring Soon</strong><br>Your lease ends in '+days+' day'+(days!==1?'s':'')+'. Request a renewal before it expires.</div>' +
+              '<button class="btn-primary" style="margin-left:auto;white-space:nowrap;" onclick="openRenewRequest(\''+active.id+'\')">Renew Request</button></div>';
+    }
+    if (active.renewalRequested) {
+      html += '<div style="background:#dbeafe;border:1px solid #93c5fd;border-radius:var(--radius-sm);padding:12px;font-size:13px;"><i class="ri-refresh-line" style="color:#1d4ed8;"></i> Renewal request sent. The supervisor will process it shortly.</div>';
+    }
+  } else {
+    html += '<div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:40px;text-align:center;box-shadow:var(--shadow-sm);"><i class="ri-file-text-line" style="font-size:40px;color:var(--green);opacity:.3;display:block;margin-bottom:12px;"></i><p style="color:var(--text-muted);">No active lease. Please contact the market office.</p></div>';
+  }
+
+  // Lease history
+  if (myLeases.length > 1) {
+    html += '<div class="table-section" style="margin:0;"><div class="table-header"><h2 class="table-title">Lease History</h2></div><div class="table-wrapper"><table class="data-table"><thead><tr><th>Lease ID</th><th>Stall</th><th>Start</th><th>End</th><th>Rate</th><th>Status</th></tr></thead><tbody>';
+    myLeases.forEach(function(l){
+      var s2  = stalls.find(function(x){ return x.id===l.stallId; });
+      var ls2 = l.status==='Ended'?'Ended':leaseStatus(l.endDate);
+      var lc  = ls2==='Active'?'badge-active':ls2==='Expiring Soon'?'badge-warning':'badge-inactive';
+      html += '<tr><td>'+escHtml(l.id)+'</td><td>'+escHtml(s2?s2.number:'—')+'</td><td>'+escHtml(l.startDate)+'</td><td>'+escHtml(l.endDate)+'</td><td>'+formatPeso(l.monthlyRate)+'</td><td><span class="badge '+lc+'">'+ls2+'</span></td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+
+  document.getElementById('leaseContent').innerHTML = html;
+}
+
+function openRenewRequest(leaseId) {
+  document.getElementById('renewReqLeaseId').value = leaseId;
+  document.getElementById('renewReqMsg').value     = '';
+  showModal('renewRequestModal');
+}
+
+function confirmRenewRequest() {
+  var leaseId = document.getElementById('renewReqLeaseId').value;
+  var msg     = document.getElementById('renewReqMsg').value.trim();
+  var leases  = dbGet(KEYS.leases, SEED_LEASES);
+  var idx     = leases.findIndex(function(l){ return l.id===leaseId; });
+  if (idx!==-1) {
+    leases[idx].renewalRequested = true;
+    if (msg) leases[idx].notes = (leases[idx].notes?leases[idx].notes+' | ':'')+'Vendor renewal request: '+msg;
+    dbSet(KEYS.leases, leases);
+  }
+  notify('supervisor', 'lease_expiring', 'Vendor '+_vendor.name+' has requested lease renewal ('+leaseId+').'+( msg ? ' Note: '+msg : ''), 'leases.html');
+  auditLog(session.id, session.name, 'request_renewal', 'Lease', leaseId, 'Vendor requested renewal.');
+  closeModal('renewRequestModal');
+  renderLease();
+  showToast('Renewal request sent to supervisor.','success');
+}
+
+/* ---- PAY BILLS ---- */
+function renderPayBills() {
+  if (!_vendor) return;
+  var bills = dbGet(KEYS.bills, SEED_BILLS);
+  var q     = (document.getElementById('paySearch').value||'').toLowerCase();
+  var tf    = document.getElementById('payTypeFilter').value;
+  var list  = bills.filter(function(b){ return b.vendorId===_vendor.id; }).filter(function(b){
+    var mq = !q || b.id.toLowerCase().includes(q) || b.type.toLowerCase().includes(q);
+    var mt = !tf || b.type===tf;
+    return mq && mt;
+  });
+  document.getElementById('payBillCount').textContent = list.length+' bills';
+  var tb='';
+  list.forEach(function(b){
+    var bal=b.amount-b.paid;
+    var scls=b.status==='Paid'?'badge-active':b.status==='Overdue'?'badge-inactive':b.status==='Unpaid'?'badge-pending':'badge-warning';
+    tb += '<tr><td>'+escHtml(b.id)+'</td><td>'+escHtml(b.type)+'</td><td>'+escHtml(b.period)+'</td><td>'+formatPeso(b.amount)+'</td><td>'+formatPeso(b.paid)+'</td><td style="'+(bal>0?'color:#dc2626;font-weight:700;':'')+'">'+formatPeso(bal)+'</td><td>'+escHtml(b.dueDate)+'</td><td><span class="badge '+scls+'">'+escHtml(b.status)+'</span></td>'+
+      '<td class="action-cell">'+(bal>0?'<button class="btn-primary" type="button" style="padding:5px 12px;font-size:12px;" onclick="openPayModal(\'bill:'+b.id+'\')">Pay</button>':'<span style="color:var(--green);font-size:12px;font-weight:600;">✓ Paid</span>')+'</td></tr>';
+  });
+  document.getElementById('payBillsBody').innerHTML = tb || '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:16px;">No bills found</td></tr>';
+}
+
+/* ---- UTILITIES ---- */
+function renderUtilities() {
+  if (!_vendor) return;
+  var utls = dbGet(KEYS.utilities, SEED_UTILITIES).filter(function(u){ return u.vendorId===_vendor.id; });
+  var tb='';
+  utls.forEach(function(u){
+    var bal=u.amount-u.paid;
+    var scls=u.status==='Paid'?'badge-active':u.status==='Unpaid'?'badge-pending':'badge-warning';
+    tb += '<tr><td>'+escHtml(u.id)+'</td><td>'+escHtml(u.type)+'</td><td>'+escHtml(u.period)+'</td>'+
+      '<td>'+(u.prevReading||'—')+'</td><td>'+(u.currReading||'—')+'</td>'+
+      '<td>'+escHtml(u.usage||'—')+' '+(u.type==='Water'?'m³':'kWh')+'</td>'+
+      '<td>'+formatPeso(u.rate)+'/unit</td><td>'+formatPeso(u.amount)+'</td>'+
+      '<td>'+formatPeso(u.paid)+'</td><td style="'+(bal>0?'color:#dc2626;font-weight:700;':'')+'">'+formatPeso(bal)+'</td>'+
+      '<td>'+escHtml(u.dueDate)+'</td><td><span class="badge '+scls+'">'+escHtml(u.status)+'</span></td></tr>';
+  });
+  document.getElementById('utilitiesBody').innerHTML = tb || '<tr><td colspan="12" style="text-align:center;color:#aaa;padding:16px;">No utility bills</td></tr>';
+}
+
+/* ---- PENALTIES ---- */
+function renderPenalties() {
+  if (!_vendor) return;
+  var viols = dbGet(KEYS.violations, SEED_VIOLATIONS).filter(function(v){ return v.vendorId===_vendor.id; });
+  var tb='';
+  viols.forEach(function(v){
+    var bal=v.fine-v.finePaid;
+    var scls=v.status==='Resolved'?'badge-active':v.status==='Open'?'badge-inactive':'badge-warning';
+    var sevCls=v.severity==='Major'?'badge-inactive':v.severity==='Moderate'?'badge-warning':'badge-active';
+    tb += '<tr><td>'+escHtml(v.id)+'</td><td>'+escHtml(v.type)+'</td>'+
+      '<td><span class="badge '+sevCls+'">'+escHtml(v.severity)+'</span></td>'+
+      '<td>'+formatPeso(v.fine)+'</td><td>'+formatPeso(v.finePaid)+'</td>'+
+      '<td style="'+(bal>0?'color:#dc2626;font-weight:700;':'')+'">'+formatPeso(bal)+'</td>'+
+      '<td>'+escHtml(v.date)+'</td><td><span class="badge '+scls+'">'+escHtml(v.status)+'</span></td>'+
+      '<td class="action-cell">'+(bal>0&&v.status!=='Resolved'?'<button class="btn-primary" type="button" style="padding:5px 12px;font-size:12px;" onclick="openPayModal(\'viol:'+v.id+'\')">Pay Fine</button>':'—')+'</td></tr>';
+  });
+  document.getElementById('penaltiesBody').innerHTML = tb || '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:16px;">No penalties</td></tr>';
+}
+
+/* ---- PAY MODAL ---- */
+function openPayModal(key) {
+  var parts = key.split(':'); var type=parts[0]; var id=parts[1];
+  var bills  = dbGet(KEYS.bills,      SEED_BILLS);
+  var viols  = dbGet(KEYS.violations, SEED_VIOLATIONS);
+  var balance=0, infoHtml='';
+  if (type==='bill') {
+    var b = bills.find(function(x){ return x.id===id; });
+    if (!b) return;
+    balance = b.amount-b.paid;
+    infoHtml = '<strong>'+escHtml(b.type)+'</strong> '+escHtml(b.period)+'<br>Bill: '+formatPeso(b.amount)+' &nbsp; Paid: '+formatPeso(b.paid)+' &nbsp; <strong>Balance: '+formatPeso(balance)+'</strong> &nbsp; Due: '+escHtml(b.dueDate);
+  } else if (type==='viol') {
+    var vl = viols.find(function(x){ return x.id===id; });
+    if (!vl) return;
+    balance = vl.fine-vl.finePaid;
+    infoHtml = '<strong>Violation Fine:</strong> '+escHtml(vl.type)+'<br>Fine: '+formatPeso(vl.fine)+' &nbsp; Paid: '+formatPeso(vl.finePaid)+' &nbsp; <strong>Balance: '+formatPeso(balance)+'</strong>';
+  }
+  document.getElementById('payBillKey').value     = key;
+  document.getElementById('payModalTitle').textContent = type==='bill'?'Pay Bill':'Pay Violation Fine';
+  document.getElementById('payBillInfo').innerHTML = infoHtml;
+  document.getElementById('payAmountInp').value   = balance;
+  document.getElementById('payRefInp').value      = '';
+  document.getElementById('payModalError').textContent='';
+  setSelect('payMethodSel','Cash');
+  onVendorMethodChange();
+  showModal('payModal');
+}
+
+function onVendorMethodChange() {
+  var m = document.getElementById('payMethodSel').value;
+  document.getElementById('onlinePaySection').style.display = m==='Cash'?'none':'';
+  document.getElementById('cashSlipSection').style.display  = m==='Cash'?'':'none';
+}
+
+function submitVendorPay() {
+  var errEl   = document.getElementById('payModalError');
+  errEl.textContent='';
+  var key     = document.getElementById('payBillKey').value;
+  var method  = document.getElementById('payMethodSel').value;
+  var amount  = parseFloat(document.getElementById('payAmountInp').value);
+  var ref     = document.getElementById('payRefInp').value.trim();
+
+  if (!amount||amount<=0) { errEl.textContent='Enter a valid amount.'; return; }
+  if (method!=='Cash'&&!ref){ errEl.textContent='Reference number is required.'; return; }
+
+  if (method === 'Cash') {
+    // Cash: just show instruction slip
+    closeModal('payModal');
+    showToast('Please bring your payment to the collector\'s window.','success');
+    return;
+  }
+
+  // Online: create pending payment
+  var parts = key.split(':'); var bType=parts[0]; var bId=parts[1];
+  var payments= dbGet(KEYS.payments, SEED_PAYMENTS);
+  var vendors = dbGet(KEYS.vendors,  SEED_VENDORS);
+  var stalls  = dbGet(KEYS.stalls,   SEED_STALLS);
+  var s       = _vendor.stallId ? stalls.find(function(x){ return x.id===_vendor.stallId; }) : null;
+
+  var newPay = {
+    id:          nextAutoId('PAY', payments),
+    billId:      bType==='bill'?bId:null,
+    vendorId:    _vendor.id,
+    collectorId: null,
+    amount:      amount,
+    method:      method,
+    ref:         ref,
+    date:        todayISO(),
+    time:        new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}),
+    stall:       s?s.number:'—',
+    type:        bType==='bill'?'Rent':'Violation Fine',
+    status:      'Pending',
+    proofFile:   null,
+    receiptId:   null
+  };
+  payments.push(newPay);
+  dbSet(KEYS.payments, payments);
+
+  notify('collector', 'online_payment', _vendor.name+' submitted '+method+' payment of '+formatPeso(amount)+'. Ref: '+ref, 'collector-dashboard.html');
+  auditLog(session.id, session.name, 'submit_online_payment', 'Payment', newPay.id, 'Online '+method+' '+formatPeso(amount)+' submitted by vendor.');
+  closeModal('payModal');
+  showToast('Payment submitted. Pending collector confirmation.','success');
+}
+
+/* ---- VENDOR REPORTS ---- */
+function renderMyReports() {
+  if (!_vendor) return;
+  var reports = dbGet(KEYS.vendor_reports, SEED_VENDOR_REPORTS).filter(function(r){ return r.vendorId===_vendor.id; });
+  var tb='';
+  reports.slice().reverse().forEach(function(r){
+    var scls = r.status==='Resolved'?'badge-active':r.status==='In Progress'?'badge-warning':'badge-pending';
+    tb += '<tr><td>'+escHtml(r.title)+'</td><td>'+escHtml(r.category)+'</td><td><span class="badge '+scls+'">'+escHtml(r.status)+'</span></td><td>'+escHtml(r.staffNote||'—')+'</td><td>'+escHtml(r.submittedAt)+'</td></tr>';
+  });
+  document.getElementById('myReportsBody').innerHTML = tb || '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:16px;">No reports submitted yet</td></tr>';
+}
+
+function submitVendorReport() {
+  var errEl   = document.getElementById('reportFormError');
+  var okEl    = document.getElementById('reportFormSuccess');
+  errEl.textContent=''; okEl.textContent='';
+  var title   = document.getElementById('rTitle').value.trim();
+  var cat     = document.getElementById('rCategory').value;
+  var desc    = document.getElementById('rDescription').value.trim();
+  if (!title) { errEl.textContent='Title is required.'; return; }
+  if (!cat)   { errEl.textContent='Category is required.'; return; }
+  if (!desc)  { errEl.textContent='Description is required.'; return; }
+  if (!_vendor) { errEl.textContent='No vendor profile linked.'; return; }
+
+  var reports = dbGet(KEYS.vendor_reports, SEED_VENDOR_REPORTS);
+  var newRep  = {
+    id:          nextAutoId('VRP', reports),
+    vendorId:    _vendor.id,
+    stallId:     _vendor.stallId||null,
+    title:       title,
+    category:    cat,
+    description: desc,
+    photo:       null,
+    status:      'Open',
+    submittedAt: todayISO(),
+    updatedAt:   todayISO(),
+    staffNote:   ''
+  };
+  reports.push(newRep);
+  dbSet(KEYS.vendor_reports, reports);
+  notify('staff', 'new_vendor_report', 'New vendor report from '+_vendor.name+': "'+title+'"', 'vendor-reports.html');
+  notify('supervisor', 'new_vendor_report', 'New vendor report: "'+title+'" ('+cat+')', 'vendor-reports.html');
+  auditLog(session.id, session.name, 'submit_report', 'VendorReport', newRep.id, 'Report submitted: '+title);
+  document.getElementById('rTitle').value='';
+  document.getElementById('rCategory').value='';
+  document.getElementById('rDescription').value='';
+  renderMyReports();
+  okEl.textContent='Report submitted successfully.';
+  setTimeout(function(){ okEl.textContent=''; }, 3000);
+}
+
+/* ---- PAYMENT HISTORY ---- */
+function renderHistory() {
+  if (!_vendor) return;
+  var receipts= dbGet(KEYS.receipts, SEED_RECEIPTS).filter(function(r){ return r.vendorId===_vendor.id; });
+  var q    = (document.getElementById('histSearch').value||'').toLowerCase();
+  var from = document.getElementById('histFrom').value;
+  var to   = document.getElementById('histTo').value;
+  var list = receipts.filter(function(r){
+    var mq = !q || r.receiptNo.toLowerCase().includes(q) || r.billType.toLowerCase().includes(q);
+    var md = (!from||r.date>=from)&&(!to||r.date<=to);
+    return mq&&md;
+  }).slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
+  document.getElementById('histCount').textContent = list.length+' records';
+  var tb='';
+  list.forEach(function(r){
+    tb += '<tr><td>'+escHtml(r.receiptNo)+(r.voided?'<span class="badge badge-inactive" style="margin-left:4px;font-size:10px;">VOID</span>':'')+'</td>'+
+      '<td>'+escHtml(r.billType)+'</td><td>'+escHtml(r.period||'—')+'</td>'+
+      '<td>'+formatPeso(r.amount)+'</td><td>'+escHtml(r.method)+'</td><td>'+escHtml(r.date)+'</td>'+
+      '<td><span class="badge badge-active">Confirmed</span></td>'+
+      '<td class="action-cell"><button class="btn-view" onclick="viewReceipt(\''+r.id+'\')">Receipt</button></td></tr>';
+  });
+  document.getElementById('histBody').innerHTML = tb || '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:16px;">No payment records</td></tr>';
+}
+
+function viewReceipt(rcpId) {
+  var receipts = dbGet(KEYS.receipts, SEED_RECEIPTS);
+  var r = receipts.find(function(x){ return x.id===rcpId; });
+  if (!r) return;
+  document.getElementById('rcpBody').innerHTML = buildRcpHTML(r);
+  showModal('rcpModal');
+}
+
+function buildRcpHTML(r) {
+  return '<div style="font-family:monospace;font-size:12px;line-height:1.8;" id="printableReceipt">'+
+    '<div style="text-align:center;margin-bottom:12px;"><strong style="font-size:14px;">MINGLANILLA PUBLIC MARKET</strong><br>Official Receipt<br><strong style="font-size:16px;letter-spacing:1px;">'+escHtml(r.receiptNo)+'</strong></div>'+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    rl('Date',      r.date+' '+r.time)+
+    rl('Vendor',    r.vendorName)+
+    rl('Stall',     r.stallNo)+
+    rl('Type',      r.billType+(r.period?' ('+r.period+')':''))+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    rl('Amount',    formatPeso(r.amount))+
+    rl('Method',    r.method)+
+    rl('Ref #',     r.ref||'—')+
+    rl('Collector', r.collectorName)+
+    '<hr style="border:1px dashed #aaa;margin:8px 0;" />'+
+    (r.voided?'<div style="text-align:center;color:#dc2626;font-weight:700;">*** VOIDED ***<br><small>'+escHtml(r.voidReason)+'</small></div>':'')+
+    '<div style="text-align:center;margin-top:10px;font-size:11px;color:#666;">This is an official computer-generated receipt.<br>No alterations are allowed.</div></div>';
+}
+function rl(label,val){ return '<div style="display:flex;justify-content:space-between;"><span>'+escHtml(label)+':</span><strong>'+val+'</strong></div>'; }
+</script>
+</body>
+</html>

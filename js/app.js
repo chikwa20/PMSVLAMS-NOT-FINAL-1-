@@ -312,22 +312,89 @@ function genReceiptNo() {
  * notify(target, type, message, link)
  * target can be a userId string OR a role string ('supervisor','collector','staff','vendor')
  */
-function notify(target, type, message, link) {
-  var notifs = dbGet(KEYS.notifications, SEED_NOTIFICATIONS);
-  var users  = dbGet(KEYS.users, SEED_USERS);
-  var now    = nowISO();
-
+function resolveNotifyUserIds(target) {
+  var users = dbGet(KEYS.users, SEED_USERS);
   var isRole = ['supervisor','collector','staff','vendor'].indexOf(target) !== -1;
   if (isRole) {
-    // Notify all active users with that role
-    users.filter(function(u){ return u.role === target && u.status === 'Active'; })
-      .forEach(function(u){
-        notifs.push({ id:nextAutoId('NTF',notifs), userId:u.id, role:null, type:type, message:message, link:link||'#', read:false, createdAt:now });
-      });
-  } else {
-    notifs.push({ id:nextAutoId('NTF',notifs), userId:target, role:null, type:type, message:message, link:link||'#', read:false, createdAt:now });
+    return users.filter(function(u){ return u.role === target && u.status === 'Active'; }).map(function(u){ return u.id; });
   }
+  if (users.some(function(u){ return u.id === target; })) return [target];
+  // Accept vendor IDs (VND-###) and map them to the linked login
+  var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+  var vendor = vendors.find(function(v){ return v.id === target; });
+  if (vendor && vendor.userId) return [vendor.userId];
+  return [];
+}
+
+function notify(target, type, message, link) {
+  var notifs = dbGet(KEYS.notifications, SEED_NOTIFICATIONS);
+  var now    = nowISO();
+  resolveNotifyUserIds(target).forEach(function(userId){
+    notifs.push({ id:nextAutoId('NTF',notifs), userId:userId, role:null, type:type, message:message, link:link||'#', read:false, createdAt:now });
+  });
   dbSet(KEYS.notifications, notifs);
+}
+
+function stallStatusClass(status) {
+  if (status === 'Occupied') return 'badge-occupied';
+  if (status === 'Available' || status === 'Vacant') return 'badge-available';
+  if (status === 'Reserved') return 'badge-reserved';
+  return 'badge-maintenance';
+}
+
+function stallSizeLabel(stall) {
+  if (!stall) return '—';
+  if (stall.length != null && stall.width != null) return stall.length + '×' + stall.width + 'm';
+  return stall.dimensions || '—';
+}
+
+function parseStallSize(dim) {
+  var m = String(dim || '').match(/(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i);
+  if (m) return { length: parseFloat(m[1]), width: parseFloat(m[2]), dimensions: m[1] + 'x' + m[2] + 'm' };
+  return { length: 3, width: 3, dimensions: (dim || '').trim() };
+}
+
+function buildRoleSidebar(session, active) {
+  if (!session) return '';
+  var role = session.role;
+  if (role === 'collector') {
+    return '' +
+      '<div class="sidebar-header"><div class="sidebar-logo"><i class="ri-wallet-3-line"></i></div><div class="sidebar-brand"><span class="sidebar-title">MarketVend</span><span class="sidebar-sub">Collector</span></div></div>' +
+      '<nav class="sidebar-nav">' +
+      '<a href="collector-dashboard.html" class="nav-item'+(active==='dash'?' active':'')+'"><i class="ri-dashboard-line nav-icon"></i> Dashboard</a>' +
+      '<a href="collector-dashboard.html#tabCollect" class="nav-item'+(active==='collect'?' active':'')+'"><i class="ri-receipt-line nav-icon"></i> Collect Payment</a>' +
+      '<a href="payments.html" class="nav-item'+(active==='payments'?' active':'')+'"><i class="ri-bank-card-line nav-icon"></i> Payment &amp; Billing</a>' +
+      '<a href="notifications.html" class="nav-item'+(active==='notifications'?' active':'')+'"><i class="ri-notification-3-line nav-icon"></i> Notifications</a>' +
+      '<div class="nav-divider"></div>' +
+      '<a href="#" class="nav-item nav-logout" onclick="logout()"><i class="ri-logout-box-line nav-icon"></i> Logout</a>' +
+      '</nav>';
+  }
+  var isSup = role === 'supervisor';
+  var dash = isSup ? 'supervisor-dashboard.html' : 'staff-dashboard.html';
+  var label = isSup ? 'Supervisor' : 'Staff';
+  return '' +
+    '<div class="sidebar-header"><div class="sidebar-logo"><i class="ri-'+(isSup?'shield':'team')+'-line"></i></div><div class="sidebar-brand"><span class="sidebar-title">MarketVend</span><span class="sidebar-sub">'+label+'</span></div></div>' +
+    '<nav class="sidebar-nav">' +
+    '<a href="'+dash+'" class="nav-item'+(active==='dash'?' active':'')+'"><i class="ri-dashboard-line nav-icon"></i> Dashboard</a>' +
+    '<div class="nav-divider"></div><span class="sidebar-section-label">Management</span>' +
+    '<a href="vendors.html" class="nav-item'+(active==='vendors'?' active':'')+'"><i class="ri-group-line nav-icon"></i> Vendors</a>' +
+    '<a href="stalls.html" class="nav-item'+(active==='stalls'?' active':'')+'"><i class="ri-store-line nav-icon"></i> Stalls</a>' +
+    '<a href="leases.html" class="nav-item'+(active==='leases'?' active':'')+'"><i class="ri-file-text-line nav-icon"></i> Leases</a>' +
+    ((isSup || role === 'collector') ? '<a href="payments.html" class="nav-item'+(active==='payments'?' active':'')+'"><i class="ri-bank-card-line nav-icon"></i> Payment &amp; Billing</a>' : '') +
+    '<a href="utilities.html" class="nav-item'+(active==='utilities'?' active':'')+'"><i class="ri-flashlight-line nav-icon"></i> Utilities</a>' +
+    '<a href="violations.html" class="nav-item'+(active==='violations'?' active':'')+'"><i class="ri-error-warning-line nav-icon"></i> Violations</a>' +
+    '<div class="nav-divider"></div><span class="sidebar-section-label">'+(isSup?'Reports &amp; Staff':'Reports')+'</span>' +
+    (isSup ? '<a href="verify-ids.html" class="nav-item'+(active==='verifyids'?' active':'')+'"><i class="ri-shield-check-line nav-icon"></i> Verify IDs</a>' : '') +
+    (isSup ? '<a href="collector.html" class="nav-item'+(active==='collectors'?' active':'')+'"><i class="ri-user-star-line nav-icon"></i> Collectors</a>' : '') +
+    (isSup ? '<a href="users.html" class="nav-item'+(active==='users'?' active':'')+'"><i class="ri-user-settings-line nav-icon"></i> Users</a>' : '') +
+    '<a href="vendor-reports.html" class="nav-item'+(active==='vreports'?' active':'')+'"><i class="ri-flag-line nav-icon"></i> Vendor Reports</a>' +
+    (isSup ? '<a href="reports.html" class="nav-item'+(active==='reports'?' active':'')+'"><i class="ri-bar-chart-line nav-icon"></i> LGU Reports</a>' : '') +
+    (isSup ? '<a href="audit-log.html" class="nav-item'+(active==='audit'?' active':'')+'"><i class="ri-history-line nav-icon"></i> Audit Log</a>' : '') +
+    '<div class="nav-divider"></div>' +
+    '<a href="notifications.html" class="nav-item'+(active==='notifications'?' active':'')+'"><i class="ri-notification-3-line nav-icon"></i> Notifications</a>' +
+    '<div class="nav-divider"></div>' +
+    '<a href="#" class="nav-item nav-logout" onclick="logout()"><i class="ri-logout-box-line nav-icon"></i> Logout</a>' +
+    '</nav>';
 }
 
 // ================================================

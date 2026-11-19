@@ -1,0 +1,327 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/system.css" />
+  <link rel="stylesheet" href="../css/vendor-reports.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Reports – PMSVS</title>
+</head>
+<body class="system-page">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Vendor Reports</h1>
+        <span class="breadcrumb">Home / Vendor Reports</span>
+      </div>
+      <div class="topbar-right">
+        <div class="notif-bell-wrap" style="position:relative;">
+          <a href="notifications.html" id="notifBell" class="notif-bell">
+            <i class="ri-notification-3-line"></i>
+            <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
+          </a>
+        </div>
+        <div class="profile-menu-wrap" style="position:relative;">
+          <button id="profileMenuTrigger" class="user-badge" style="background:none;border:1px solid var(--border);cursor:pointer;">
+            <div class="user-avatar" id="avatarInitial">S</div>
+            <span class="user-info" id="userInfo">User</span>
+            <i class="ri-arrow-down-s-line" style="font-size:14px;color:var(--text-muted);"></i>
+          </button>
+          <div id="profileDropdownMenu" class="profile-dropdown" style="display:none;">
+            <a href="profile.html" class="profile-dd-item"><i class="ri-user-line"></i> My Profile</a>
+            <a href="notifications.html" class="profile-dd-item"><i class="ri-notification-3-line"></i> Notifications</a>
+            <div class="profile-dd-divider"></div>
+            <a href="#" class="profile-dd-item profile-dd-logout" onclick="logout()"><i class="ri-logout-box-line"></i> Logout</a>
+          </div>
+        </div>
+        <span class="date-today" id="dateToday"></span>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="vrStatsGrid"></div>
+
+    <div class="controls-bar">
+      <div class="search-group">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by vendor, title, category…" oninput="filterReports()" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="statusFilter" class="form-input" style="width:140px;" onchange="filterReports()">
+          <option value="">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+        <select id="catFilter" class="form-input" style="width:140px;" onchange="filterReports()">
+          <option value="">All Categories</option>
+          <option value="Repair">Repair</option>
+          <option value="Cleanliness">Cleanliness</option>
+          <option value="Safety">Safety</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-section" style="margin:8px 28px 28px;">
+      <div class="table-header">
+        <h2 class="table-title">Submitted Reports</h2>
+        <span class="table-note" id="reportCount"></span>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Vendor</th>
+              <th>Stall</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="viewReportModal" style="display:none;">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>Report Details</h3>
+      <button class="modal-close" type="button" onclick="closeModal('viewReportModal')">✕</button>
+    </div>
+    <div class="modal-body" id="viewReportBody"></div>
+    <div class="modal-footer" id="viewReportFooter">
+      <button class="btn-secondary" type="button" onclick="closeModal('viewReportModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="updateStatusModal" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Update Report Status</h3>
+      <button class="modal-close" type="button" onclick="closeModal('updateStatusModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="form-error" id="updateError"></p>
+      <input type="hidden" id="updateReportId" />
+      <div class="form-group">
+        <label for="updateStatus">New Status</label>
+        <select id="updateStatus" class="form-input">
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="updateNote">Staff Note</label>
+        <textarea id="updateNote" class="form-input" rows="2" placeholder="What action was taken?"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" type="button" onclick="saveReportStatus()">Save</button>
+      <button class="btn-secondary" type="button" onclick="closeModal('updateStatusModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="../js/app.js"></script>
+<script>
+  var session = requireAuth(['supervisor', 'staff']);
+
+  function fillSidebar() {
+    var el = document.getElementById('sidebar');
+    if (!el) return;
+    if (typeof buildRoleSidebar === 'function' && session) {
+      el.innerHTML = buildRoleSidebar(session, 'vreports');
+      if (el.innerHTML && el.innerHTML.trim()) return;
+    }
+    // Fallback menu if the shared builder is missing
+    var isSup = session && session.role === 'supervisor';
+    var dash = isSup ? 'supervisor-dashboard.html' : 'staff-dashboard.html';
+    var label = isSup ? 'Supervisor' : 'Staff';
+    el.innerHTML =
+      '<div class="sidebar-header"><div class="sidebar-logo"><i class="ri-flag-line"></i></div>' +
+      '<div class="sidebar-brand"><span class="sidebar-title">MarketVend</span><span class="sidebar-sub">' + label + '</span></div></div>' +
+      '<nav class="sidebar-nav">' +
+      '<a href="' + dash + '" class="nav-item"><i class="ri-dashboard-line nav-icon"></i> Dashboard</a>' +
+      '<div class="nav-divider"></div><span class="sidebar-section-label">Management</span>' +
+      '<a href="vendors.html" class="nav-item"><i class="ri-group-line nav-icon"></i> Vendors</a>' +
+      '<a href="stalls.html" class="nav-item"><i class="ri-store-line nav-icon"></i> Stalls</a>' +
+      '<a href="leases.html" class="nav-item"><i class="ri-file-text-line nav-icon"></i> Leases</a>' +
+      '<a href="utilities.html" class="nav-item"><i class="ri-flashlight-line nav-icon"></i> Utilities</a>' +
+      '<a href="violations.html" class="nav-item"><i class="ri-error-warning-line nav-icon"></i> Violations</a>' +
+      '<div class="nav-divider"></div><span class="sidebar-section-label">Reports</span>' +
+      '<a href="vendor-reports.html" class="nav-item active"><i class="ri-flag-line nav-icon"></i> Vendor Reports</a>' +
+      '<div class="nav-divider"></div>' +
+      '<a href="notifications.html" class="nav-item"><i class="ri-notification-3-line nav-icon"></i> Notifications</a>' +
+      '<div class="nav-divider"></div>' +
+      '<a href="#" class="nav-item nav-logout" onclick="logout()"><i class="ri-logout-box-line nav-icon"></i> Logout</a>' +
+      '</nav>';
+  }
+
+  function getReports() {
+    var reports = dbGet(KEYS.vendor_reports, SEED_VENDOR_REPORTS);
+    // If an empty list was saved earlier, restore the sample reports
+    if (!reports || !reports.length) {
+      reports = SEED_VENDOR_REPORTS.map(function (r) { return Object.assign({}, r); });
+      dbSet(KEYS.vendor_reports, reports);
+    }
+    return reports;
+  }
+
+  function loadPage() {
+    var reports = getReports();
+    var open = reports.filter(function (r) { return r.status === 'Open'; }).length;
+    var prog = reports.filter(function (r) { return r.status === 'In Progress'; }).length;
+    var res = reports.filter(function (r) { return r.status === 'Resolved'; }).length;
+    document.getElementById('vrStatsGrid').innerHTML = [
+      sc('ri-flag-line', 'Open Reports', open, 'Pending action', open > 0 ? 'card-orange' : 'card-green'),
+      sc('ri-refresh-line', 'In Progress', prog, 'Being addressed', 'card-blue'),
+      sc('ri-checkbox-circle-line', 'Resolved', res, 'Closed reports', 'card-green'),
+      sc('ri-file-list-line', 'Total Reports', reports.length, 'All submissions', '')
+    ].join('');
+    filterReports();
+  }
+
+  function sc(icon, label, val, sub, cls) {
+    return '<div class="card ' + (cls || '') + '"><i class="' + icon + ' card-icon"></i>' +
+      '<div class="card-label">' + escHtml(label) + '</div>' +
+      '<div class="card-value">' + val + '</div>' +
+      '<div class="card-sub">' + escHtml(sub) + '</div></div>';
+  }
+
+  function filterReports() {
+    var q = (document.getElementById('searchInput').value || '').toLowerCase();
+    var sf = document.getElementById('statusFilter').value;
+    var cf = document.getElementById('catFilter').value;
+    var reports = getReports();
+    var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+    var stalls = dbGet(KEYS.stalls, SEED_STALLS);
+
+    var list = reports.filter(function (r) {
+      var v = vendors.find(function (x) { return x.id === r.vendorId; });
+      var hay = (r.title + ' ' + (v ? v.name : '') + ' ' + r.category + ' ' + r.id).toLowerCase();
+      var mq = !q || hay.indexOf(q) !== -1;
+      var ms = !sf || r.status === sf;
+      var mc = !cf || r.category === cf;
+      return mq && ms && mc;
+    });
+
+    list.sort(function (a, b) {
+      return String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''));
+    });
+
+    var tb = '';
+    list.forEach(function (r) {
+      var v = vendors.find(function (x) { return x.id === r.vendorId; });
+      var s = r.stallId ? stalls.find(function (x) { return x.id === r.stallId; }) : null;
+      var scls = r.status === 'Resolved' ? 'badge-active' : r.status === 'In Progress' ? 'badge-warning' : 'badge-pending';
+      tb += '<tr>' +
+        '<td>' + escHtml(r.id) + '</td>' +
+        '<td>' + escHtml(v ? v.name : '—') + '</td>' +
+        '<td>' + escHtml(s ? s.number : '—') + '</td>' +
+        '<td>' + escHtml(r.title) + '</td>' +
+        '<td>' + escHtml(r.category) + '</td>' +
+        '<td><span class="badge ' + scls + '">' + escHtml(r.status) + '</span></td>' +
+        '<td>' + escHtml(r.submittedAt) + '</td>' +
+        '<td class="action-cell">' +
+          '<button class="btn-view" type="button" onclick="viewReport(\'' + r.id + '\')">View</button>' +
+          (r.status !== 'Resolved'
+            ? '<button class="btn-edit" type="button" onclick="openUpdate(\'' + r.id + '\')">Update</button>'
+            : '') +
+        '</td></tr>';
+    });
+
+    document.getElementById('reportTableBody').innerHTML =
+      tb || '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px;">No reports found</td></tr>';
+    document.getElementById('reportCount').textContent =
+      'Showing ' + list.length + ' record' + (list.length !== 1 ? 's' : '');
+  }
+
+  function viewReport(id) {
+    var reports = getReports();
+    var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
+    var stalls = dbGet(KEYS.stalls, SEED_STALLS);
+    var r = reports.find(function (x) { return x.id === id; });
+    if (!r) return;
+    var v = vendors.find(function (x) { return x.id === r.vendorId; });
+    var s = r.stallId ? stalls.find(function (x) { return x.id === r.stallId; }) : null;
+    var scls = r.status === 'Resolved' ? 'badge-active' : r.status === 'In Progress' ? 'badge-warning' : 'badge-pending';
+    document.getElementById('viewReportBody').innerHTML =
+      dr('Report ID', r.id) +
+      dr('Vendor', v ? v.name : '—') +
+      dr('Stall', s ? s.number : '—') +
+      dr('Title', r.title) +
+      dr('Category', r.category) +
+      '<div class="staff-detail-row"><span class="staff-detail-label">Status</span><span class="staff-detail-value"><span class="badge ' + scls + '">' + escHtml(r.status) + '</span></span></div>' +
+      dr('Description', r.description) +
+      dr('Staff Note', r.staffNote || '—') +
+      dr('Submitted', r.submittedAt) +
+      dr('Updated', r.updatedAt);
+    document.getElementById('viewReportFooter').innerHTML =
+      (r.status !== 'Resolved'
+        ? '<button class="btn-edit" type="button" onclick="openUpdate(\'' + id + '\')">Update Status</button>'
+        : '') +
+      '<button class="btn-secondary" type="button" onclick="closeModal(\'viewReportModal\')">Close</button>';
+    showModal('viewReportModal');
+  }
+
+  function dr(label, val) {
+    return '<div class="staff-detail-row"><span class="staff-detail-label">' + escHtml(label) +
+      '</span><span class="staff-detail-value">' + escHtml(val || '—') + '</span></div>';
+  }
+
+  function openUpdate(id) {
+    var reports = getReports();
+    var r = reports.find(function (x) { return x.id === id; });
+    if (!r) return;
+    document.getElementById('updateReportId').value = id;
+    document.getElementById('updateNote').value = r.staffNote || '';
+    document.getElementById('updateError').textContent = '';
+    setSelect('updateStatus', r.status);
+    showModal('updateStatusModal');
+  }
+
+  function saveReportStatus() {
+    var id = document.getElementById('updateReportId').value;
+    var st = document.getElementById('updateStatus').value;
+    var note = document.getElementById('updateNote').value.trim();
+    var reports = getReports();
+    var idx = reports.findIndex(function (x) { return x.id === id; });
+    if (idx === -1) return;
+    reports[idx].status = st;
+    reports[idx].staffNote = note;
+    reports[idx].updatedAt = todayISO();
+    dbSet(KEYS.vendor_reports, reports);
+    notify(reports[idx].vendorId, 'report_status',
+      'Your report "' + reports[idx].title + '" status updated to ' + st + '.' + (note ? ' Note: ' + note : ''),
+      'vendor-dashboard.html');
+    if (session) {
+      auditLog(session.id, session.name, 'update_vendor_report', 'VendorReport', id, 'Status: ' + st);
+    }
+    closeModal('updateStatusModal');
+    closeModal('viewReportModal');
+    loadPage();
+    showToast('Report updated.', 'success');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    try { fillSidebar(); } catch (e) { console.error(e); }
+    try { loadPage(); } catch (e) {
+      console.error(e);
+      document.getElementById('reportTableBody').innerHTML =
+        '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px;">Could not load reports. Refresh the page.</td></tr>';
+    }
+  });
+</script>
+</body>
+</html>

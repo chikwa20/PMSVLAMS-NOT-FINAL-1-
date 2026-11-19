@@ -1,0 +1,213 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/landing.css" />
+  <link rel="stylesheet" href="../css/stall-map.css" />
+  <link rel="stylesheet" href="../css/index.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minglanilla Public Market – Stall Vendor System</title>
+</head>
+<body class="landing-page">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <i class="ri-store-2-line brand-icon"></i>
+        <span class="brand-name">MarketVend</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#stallmap">Stall Map</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="login.html" class="btn-login">Sign In</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <span class="hero-eyebrow">
+        <i class="ri-map-pin-line"></i> Minglanilla Public Market, Cebu
+      </span>
+      <h1>Smarter market<br>management, together</h1>
+      <p class="hero-subtitle">
+        Track vendors, stalls, leases, collections, utilities and violations — all in one place, built for the people who keep the market running.
+      </p>
+      <div class="hero-buttons">
+        <a href="login.html" class="btn-primary" id="openDashboardBtn">
+          <i class="ri-dashboard-line"></i> Open Dashboard
+        </a>
+        <a href="#stallmap" class="btn-outline">View Stall Map</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUBLIC STALL MAP -->
+  <section class="stall-map-section" id="stallmap">
+    <div class="container">
+      <span class="section-eyebrow">Market Layout</span>
+      <h2 class="section-title">Stall Availability Map</h2>
+      <p class="section-desc">
+        Browse available stalls in the Minglanilla Public Market. Click any stall dot to see its details. Hover to see the stall code.
+      </p>
+
+      <!-- Count badges -->
+      <div class="stall-count-row" id="mapCountBadges">
+        <span class="map-count-badge map-count-green">— Available</span>
+        <span class="map-count-badge map-count-red">— Occupied</span>
+        <span class="map-count-badge map-count-yellow">— Reserved</span>
+      </div>
+
+      <div class="stall-map-layout">
+        <div class="stall-map-canvas">
+          <div id="stallMapContainer"></div>
+        </div>
+        <div class="stall-map-panel" id="stallDetailPanel">
+          <p style="color:var(--text-muted);font-size:13px;">Click a stall dot to see details.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <span class="section-eyebrow">What we do</span>
+      <h2 class="section-title">Built for local market administrators</h2>
+      <p class="section-desc">
+        The <strong>Public Market Stall Vendor System</strong> helps local government units manage their public market operations with less paperwork and more clarity.
+      </p>
+      <div class="about-grid">
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-store-line"></i></div>
+          <h3>Stall Management</h3>
+          <p>Monitor all stalls in the market, track occupancy status, and manage stall assignments for registered vendors.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-group-line"></i></div>
+          <h3>Vendor Profiles</h3>
+          <p>Keep complete records of market vendors including contact details, shop type, stall assignments, and lease information.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-file-text-line"></i></div>
+          <h3>Lease Contracts</h3>
+          <p>Track lease agreements, contract durations, and renewal deadlines for every vendor in the market.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-coins-line"></i></div>
+          <h3>Fee Collections</h3>
+          <p>Record daily rental and market fee collections from vendors and generate non-editable electronic receipts.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-flashlight-line"></i></div>
+          <h3>Utility Billing</h3>
+          <p>Calculate and collect water and electricity charges per vendor stall based on actual sub-meter readings.</p>
+        </div>
+        <div class="about-card">
+          <div class="about-icon"><i class="ri-error-warning-line"></i></div>
+          <h3>Violations Log</h3>
+          <p>Record market rule violations and track fines or penalties imposed on vendors for compliance monitoring.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <span class="section-eyebrow">Core Features</span>
+      <h2 class="section-title">Everything the market needs</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon green"><i class="ri-store-line"></i></div>
+          <div class="feature-text"><strong>Stall Assignment</strong><span>Assign physical stalls to vendors and track occupancy in real time</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon green"><i class="ri-user-line"></i></div>
+          <div class="feature-text"><strong>Vendor &amp; Stall Profiling</strong><span>Maintain detailed records for every vendor and stall in the market</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon blue"><i class="ri-file-text-line"></i></div>
+          <div class="feature-text"><strong>Lease Management</strong><span>Monitor lease agreements, start dates, end dates, renewals, and expiry alerts</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon green"><i class="ri-bank-card-line"></i></div>
+          <div class="feature-text"><strong>Rental &amp; Fee Collection</strong><span>Bill vendors and record monthly rental, market fees, and utility payments</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon amber"><i class="ri-flashlight-line"></i></div>
+          <div class="feature-text"><strong>Utility Billing</strong><span>Track water and electricity usage and generate utility bills per stall</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon red"><i class="ri-error-warning-line"></i></div>
+          <div class="feature-text"><strong>Penalties &amp; Violations</strong><span>Log rule violations and track fines with automatic late-payment penalties</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon blue"><i class="ri-bar-chart-line"></i></div>
+          <div class="feature-text"><strong>LGU Reports</strong><span>Daily, weekly, and monthly collection reports for the Local Government Unit</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon green"><i class="ri-receipt-line"></i></div>
+          <div class="feature-text"><strong>Non-Editable Receipts</strong><span>Instant numbered official receipts for every payment, printable as PDF</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon blue"><i class="ri-shield-check-line"></i></div>
+          <div class="feature-text"><strong>Role-Based Access</strong><span>Supervisor, Staff, Collector, and Vendor each see only their own screens</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon amber"><i class="ri-notification-3-line"></i></div>
+          <div class="feature-text"><strong>Notifications</strong><span>In-app notifications for bills, payments, lease expiry, and violations</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div>
+          <div class="nav-brand footer-brand-row">
+            <i class="ri-store-2-line brand-icon"></i>
+            <span class="brand-name">MarketVend System</span>
+          </div>
+          <p class="footer-desc">Minglanilla Public Market, Minglanilla, Cebu, Philippines</p>
+        </div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
+          <a href="login.html" style="color:rgba(255,255,255,.5);font-size:13px;">Sign In</a>
+          <a href="register.html" style="color:rgba(255,255,255,.5);font-size:13px;">Register</a>
+          <a href="#stallmap" style="color:rgba(255,255,255,.5);font-size:13px;">Stall Map</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Minglanilla Public Market Stall Vendor &amp; Leasing System. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/app.js"></script>
+  <script src="../js/stall-map.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var session = getSession();
+      var dashBtn = document.getElementById('openDashboardBtn');
+      if (dashBtn && session) {
+        dashBtn.href = dashboardFor(session.role);
+        dashBtn.innerHTML = '<i class="ri-dashboard-line"></i> Open Dashboard';
+      }
+
+      StallMap.init({
+        containerId:   'stallMapContainer',
+        detailPanelId: 'stallDetailPanel',
+        role:          'public'
+      });
+    });
+  </script>
+
+</body>
+</html>
