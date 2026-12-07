@@ -15,7 +15,7 @@
     <div class="sidebar-header">
       <div class="sidebar-logo"><i class="ri-store-line"></i></div>
       <div class="sidebar-brand">
-        <span class="sidebar-title">MarketVend</span>
+        <span class="sidebar-title">Minglanilla Market</span>
         <span class="sidebar-sub">Vendor Portal</span>
       </div>
     </div>
@@ -89,24 +89,27 @@
 
     <!-- ======= DASHBOARD HOME ======= -->
     <div id="secDashboard">
+      <section class="vendor-welcome">
+        <div>
+          <p class="vendor-kicker">YOUR MARKET ACCOUNT</p>
+          <h2>Welcome back, <span id="vendorGreetingName">Vendor</span></h2>
+          <p>Here’s what needs your attention today.</p>
+        </div>
+        <button class="btn-primary" onclick="switchSection('secPay',null)"><i class="ri-wallet-3-line"></i> View and pay bills</button>
+      </section>
       <div class="cards-grid" id="vendorStatsGrid"></div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:20px;padding:16px 28px 28px;">
-        <div class="table-section" style="flex:2;min-width:280px;margin:0;">
+      <div class="vendor-home-grid">
+        <div class="table-section vendor-bills-panel">
           <div class="table-header">
-            <h2 class="table-title">My Outstanding Bills</h2>
-            <button class="btn-primary" style="padding:5px 14px;font-size:12px;" onclick="switchSection('secPay',null)">Pay Now</button>
+            <div><p class="vendor-kicker">PAYMENTS</p><h2 class="table-title">Bills to take care of</h2></div>
+            <button class="btn-secondary" onclick="switchSection('secPay',null)">All bills <i class="ri-arrow-right-line"></i></button>
           </div>
-          <div class="table-wrapper">
-            <table class="data-table">
-              <thead><tr><th>Bill ID</th><th>Type</th><th>Period</th><th>Amount</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead>
-              <tbody id="outstandingBillsBody"></tbody>
-            </table>
-          </div>
+          <div id="outstandingBillsBody" class="vendor-bill-list"></div>
         </div>
-        <div class="table-section" style="flex:1;min-width:240px;margin:0;">
-          <div class="table-header"><h2 class="table-title">My Stall</h2></div>
-          <div class="modal-body" id="stallInfoBox" style="padding:16px;"></div>
+        <div class="table-section vendor-stall-panel">
+          <div class="table-header"><div><p class="vendor-kicker">YOUR PLACE</p><h2 class="table-title">My stall</h2></div></div>
+          <div id="stallInfoBox" class="vendor-stall-info"></div>
         </div>
       </div>
     </div>
@@ -302,6 +305,8 @@ var _vendor = null;
 document.addEventListener('DOMContentLoaded', function(){
   var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
   _vendor = vendors.find(function(v){ return v.userId === session.id; });
+  var greeting = document.getElementById('vendorGreetingName');
+  if (greeting && session && session.name) greeting.textContent = session.name.split(' ')[0];
 
   var cnt = getUnreadCount(session.id);
   var sb  = document.getElementById('sidebarNotifBadge');
@@ -350,29 +355,21 @@ function renderDashboard() {
   var stalls    = dbGet(KEYS.stalls,     SEED_STALLS);
   var bills     = dbGet(KEYS.bills,      SEED_BILLS);
   var utls      = dbGet(KEYS.utilities,  SEED_UTILITIES);
-  var viols     = dbGet(KEYS.violations, SEED_VIOLATIONS);
-  var receipts  = dbGet(KEYS.receipts,   SEED_RECEIPTS);
   var leases    = dbGet(KEYS.leases,     SEED_LEASES);
   var stall     = _vendor.stallId ? stalls.find(function(s){ return s.id===_vendor.stallId; }) : null;
   var myBills   = bills.filter(function(b){ return b.vendorId===_vendor.id; });
   var myUtl     = utls.filter(function(u){ return u.vendorId===_vendor.id; });
-  var myViols   = viols.filter(function(v){ return v.vendorId===_vendor.id; });
-  var myReceipts= receipts.filter(function(r){ return r.vendorId===_vendor.id; });
   var outstanding= myBills.reduce(function(s,b){ return s+(b.amount-b.paid);},0);
   var utilOwed  = myUtl.filter(function(u){ return u.status!=='Paid'; }).reduce(function(s,u){ return s+(u.amount-u.paid);},0);
-  var totalPaid = myReceipts.reduce(function(s,r){ return s+r.amount;},0);
-  var openViol  = myViols.filter(function(v){ return v.status!=='Resolved'; }).length;
   var myLease   = leases.filter(function(l){ return l.vendorId===_vendor.id && l.status==='Active'; }).slice(-1)[0];
   var lsStatus  = myLease ? leaseStatus(myLease.endDate) : '—';
   var daysLeft  = myLease ? Math.max(0,Math.ceil((new Date(myLease.endDate+'T00:00:00')-new Date(todayISO()))/86400000)) : 0;
 
   document.getElementById('vendorStatsGrid').innerHTML = [
-    vc('ri-store-line',              'My Stall',        stall?stall.number:'Unassigned', stall?(stall.section+' — '+stall.length+'m×'+stall.width+'m'):'No stall assigned', ''),
-    vc('ri-file-text-line',          'Lease Status',    lsStatus, myLease?('Ends '+myLease.endDate+' — '+daysLeft+' days left'):'No active lease', lsStatus==='Expiring Soon'?'card-orange':lsStatus==='Expired'?'card-red':'card-blue'),
-    vc('ri-money-dollar-circle-line','Total Paid',      formatPeso(totalPaid), myReceipts.length+' payments', 'card-green'),
-    vc('ri-alarm-warning-line',      'Outstanding',     formatPeso(outstanding), 'Rent & market fees', outstanding>0?'card-orange':'card-green'),
-    vc('ri-flashlight-line',         'Utility Balance', formatPeso(utilOwed), 'Water & electricity', utilOwed>0?'card-orange':'card-green'),
-    vc('ri-error-warning-line',      'Open Penalties',  openViol, 'Unresolved violations', openViol>0?'card-red':'card-green')
+    vc('ri-store-line', 'My stall', stall?stall.number:'Not assigned', stall?stall.section:'Your stall assignment', ''),
+    vc('ri-file-text-line', 'Lease', lsStatus, myLease?('Ends '+formatDate(myLease.endDate)+' · '+daysLeft+' days left'):'No active lease', lsStatus==='Expiring Soon'?'card-orange':lsStatus==='Expired'?'card-red':'card-blue'),
+    vc('ri-wallet-3-line', 'Rent and market fees', formatPeso(outstanding), outstanding>0?'Outstanding bill balance':'No balance due', outstanding>0?'card-orange':'card-green'),
+    vc('ri-flashlight-line', 'Utility balance', formatPeso(utilOwed), utilOwed>0?'Water and electricity':'No utility balance due', utilOwed>0?'card-orange':'card-green')
   ].join('');
 
   // Outstanding bills table
@@ -381,26 +378,26 @@ function renderDashboard() {
   unpaid.forEach(function(b){
     var bal = b.amount-b.paid;
     var scls = b.status==='Overdue'?'badge-inactive':b.status==='Unpaid'?'badge-pending':'badge-warning';
-    tb += '<tr>'+'<td>'+escHtml(b.id)+'</td><td>'+escHtml(b.type)+'</td><td>'+escHtml(b.period)+'</td><td>'+formatPeso(b.amount)+'</td><td style="color:#dc2626;font-weight:700;">'+formatPeso(bal)+'</td><td>'+escHtml(b.dueDate)+'</td><td><span class="badge '+scls+'">'+escHtml(b.status)+'</span></td></tr>';
+    tb += '<article class="vendor-bill-card"><div class="vendor-bill-copy"><span class="vendor-bill-kind">'+escHtml(b.type)+' · '+escHtml(b.period)+'</span><strong>'+escHtml(b.id)+'</strong><span class="vendor-bill-due">Due '+formatDate(b.dueDate)+'</span></div><div class="vendor-bill-total"><span class="badge '+scls+'">'+escHtml(b.status)+'</span><strong>'+formatPeso(bal)+'</strong><button class="btn-primary" type="button" onclick="openPayModal(\'bill:'+escHtml(b.id)+'\')">Pay bill</button></div></article>';
   });
-  document.getElementById('outstandingBillsBody').innerHTML = tb || '<tr><td colspan="7" style="text-align:center;color:#aaa;padding:14px;">All bills paid!</td></tr>';
+  document.getElementById('outstandingBillsBody').innerHTML = tb || '<div class="vendor-empty-state"><i class="ri-checkbox-circle-line"></i><strong>You’re all caught up</strong><span>No outstanding bills right now.</span></div>';
 
   // Stall info
   var si='';
   if (stall) {
-    si += dr2('Stall Code',  stall.number) + dr2('Section', stall.section) +
-          dr2('Size', stall.length+'m × '+stall.width+'m') + dr2('Monthly Rate', formatPeso(stall.rate));
+    si += '<div class="vendor-stall-code"><span>STALL</span><strong>'+escHtml(stall.number)+'</strong><small>'+escHtml(stall.section)+'</small></div>';
+    si += dr2('Size', stall.length+'m × '+stall.width+'m') + dr2('Monthly rate', formatPeso(stall.rate));
     var ps = stallPaymentStatus(_vendor.id);
     var psCls = ps==='Paid'?'badge-active':ps==='Overdue'?'badge-inactive':ps==='Unpaid'?'badge-pending':'badge-warning';
     si += '<div class="staff-detail-row"><span class="staff-detail-label">Payment</span><span class="staff-detail-value"><span class="badge '+psCls+'">'+ps+'</span></span></div>';
   } else {
-    si = '<p style="color:var(--text-muted);font-size:13px;">No stall assigned yet.</p>';
+    si = '<div class="vendor-empty-state"><i class="ri-store-line"></i><strong>No stall assigned</strong><span>Please contact the market supervisor for help.</span></div>';
   }
   document.getElementById('stallInfoBox').innerHTML = si;
 }
 
 function vc(icon,label,val,sub,cls){
-  return '<div class="card '+cls+'"><i class="'+icon+' card-icon"></i><div class="card-label">'+escHtml(label)+'</div><div class="card-value" style="font-size:20px;">'+val+'</div><div class="card-sub">'+escHtml(sub)+'</div></div>';
+  return '<article class="vendor-stat-card '+cls+'"><span class="vendor-stat-icon"><i class="'+icon+'"></i></span><span class="card-label">'+escHtml(label)+'</span><strong class="card-value">'+escHtml(String(val))+'</strong><span class="card-sub">'+escHtml(sub)+'</span></article>';
 }
 function dr2(label,val){
   return '<div class="staff-detail-row"><span class="staff-detail-label">'+escHtml(label)+'</span><span class="staff-detail-value">'+escHtml(val)+'</span></div>';

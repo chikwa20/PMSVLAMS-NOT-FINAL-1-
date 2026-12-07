@@ -1,9 +1,75 @@
-﻿/* ================================================
-   vendor-dashboard.css — Page-specific styles for vendor-dashboard.html.
-   Vendor Dashboard (single-page vendor portal)
-   Requires: base.css, system.css
-   ================================================ */
-
-/* No additional page-specific styles required beyond
-   the shared stylesheets for this page. Add any unique
-   overrides for vendor-dashboard.html here. */
+/* Vendor portal: simple, touch friendly, and fluid without breakpoint rules. */
+.layout { display: flex; flex-direction: column; min-height: 100vh; }
+.sidebar {
+  position: sticky; inset: 0 0 auto; width: 100%; min-width: 0; height: auto;
+  max-height: none; overflow: visible; background: var(--color-ink); box-shadow: 0 2px 12px rgba(13,12,34,.12);
+}
+.sidebar-header { padding: 12px clamp(14px, 3vw, 32px); border: 0; }
+.sidebar-logo { width: 38px; height: 38px; }
+.sidebar-title { font-size: 14px; }
+.sidebar-sub { font-size: 12px; }
+.sidebar-nav { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 5px; padding: 0 clamp(10px, 2vw, 28px) 12px; }
+.sidebar-nav .nav-item { flex: 0 1 auto; min-height: 42px; gap: 8px; padding: 9px 12px; margin: 0; font-size: 13px; }
+.sidebar-nav .nav-divider { display: none; }
+.sidebar-nav .sidebar-section-label { align-self: center; padding: 8px; font-size: 10px; }
+.sidebar-nav .nav-logout { margin-left: auto; }
+.main-content { width: 100%; margin-left: 0; }
+.topbar { min-height: 68px; height: auto; padding: 12px clamp(14px, 3vw, 34px); }
+.topbar-right { flex-wrap: wrap; justify-content: flex-end; }
+.page-title { font-size: clamp(18px, 3vw, 23px); }
+.vendor-welcome {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  margin: 24px clamp(14px, 3vw, 34px) 8px; padding: clamp(18px, 3vw, 28px);
+  color: #fff; background: var(--color-ink); border-radius: 16px;
+}
+.vendor-welcome h2 { font-size: clamp(22px, 4vw, 30px); line-height: 1.18; letter-spacing: -.035em; }
+.vendor-welcome p:not(.vendor-kicker) { margin-top: 7px; color: #d4d2dd; }
+.vendor-welcome .btn-primary { color: var(--color-ink); background: #fff; white-space: normal; }
+.vendor-welcome .btn-primary:hover { background: var(--color-raised); }
+.vendor-kicker { color: var(--color-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 5px; }
+.vendor-welcome .vendor-kicker { color: #c9c6d2; }
+.cards-grid { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px clamp(14px, 3vw, 34px); }
+.vendor-stat-card {
+  position: relative; display: flex; flex: 1 1 190px; flex-direction: column; align-items: flex-start; gap: 7px;
+  min-width: 0; padding: 17px; background: #fff; border: 1px solid var(--color-border); border-radius: 14px;
+}
+.vendor-stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-bottom: 3px; border-radius: 10px; color: var(--color-accent); background: var(--color-accent-soft); font-size: 17px; }
+.vendor-stat-card .card-label { margin: 0; color: var(--color-muted); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.vendor-stat-card .card-value { max-width: 100%; overflow-wrap: anywhere; color: var(--color-ink); font-size: clamp(19px, 2.7vw, 24px); line-height: 1.2; letter-spacing: -.02em; }
+.vendor-stat-card .card-sub { margin: 0; color: var(--color-muted); font-size: 12px; }
+.vendor-home-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 12px clamp(14px, 3vw, 34px) 30px; }
+.vendor-home-grid .table-section { margin: 0; min-width: min(100%, 280px); }
+.vendor-bills-panel { flex: 2 1 420px; }
+.vendor-stall-panel { flex: 1 1 250px; }
+.vendor-home-grid .table-header { align-items: center; gap: 12px; padding: 17px 18px; }
+.vendor-home-grid .table-title { font-size: 16px; }
+.vendor-home-grid .table-header .btn-secondary { padding: 8px 12px; min-height: 38px; white-space: nowrap; }
+.vendor-bill-list { display: flex; flex-direction: column; }
+.vendor-bill-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-top: 1px solid var(--border-soft); }
+.vendor-bill-copy, .vendor-bill-total { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; min-width: 0; }
+.vendor-bill-copy { flex: 1 1 180px; }
+.vendor-bill-copy strong { color: var(--color-ink); }
+.vendor-bill-kind { flex-basis: 100%; color: var(--color-ink); font-weight: 700; }
+.vendor-bill-due { color: var(--color-muted); font-size: 12px; }
+.vendor-bill-total { justify-content: flex-end; }
+.vendor-bill-total > strong { color: var(--color-ink); font-size: 17px; }
+.vendor-bill-total .btn-primary { min-height: 36px; padding: 7px 12px; font-size: 12px; }
+.vendor-stall-info { padding: 17px 18px; }
+.vendor-stall-code { display: flex; flex-direction: column; gap: 3px; margin-bottom: 14px; padding: 15px; background: var(--color-raised); border-radius: 12px; }
+.vendor-stall-code span { color: var(--color-muted); font-size: 10px; font-weight: 700; letter-spacing: .09em; }
+.vendor-stall-code strong { color: var(--color-ink); font-size: 27px; letter-spacing: -.03em; }
+.vendor-stall-code small { color: var(--color-muted); font-size: 12px; }
+.vendor-stall-info .staff-detail-row { gap: 8px; }
+.vendor-stall-info .staff-detail-label { width: auto; flex: 1; font-size: 12px; }
+.vendor-stall-info .staff-detail-value { text-align: right; font-weight: 600; }
+.vendor-empty-state { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 28px 16px; color: var(--color-muted); text-align: center; }
+.vendor-empty-state i { color: var(--color-accent); font-size: 27px; }
+.vendor-empty-state strong { color: var(--color-ink); }
+.vendor-empty-state span { font-size: 13px; }
+.vendor-home-grid .data-table { min-width: 620px; }
+.table-section { overflow: hidden; }
+.controls-bar, #secLease, #secReports { padding-left: clamp(14px, 3vw, 34px) !important; padding-right: clamp(14px, 3vw, 34px) !important; }
+#secPay .table-section, #secUtilities .table-section, #secPenalties .table-section, #secHistory .table-section { margin-left: clamp(14px, 3vw, 34px) !important; margin-right: clamp(14px, 3vw, 34px) !important; }
+.form-input, .search-input, .btn-primary, .btn-secondary, .nav-item { min-height: 42px; }
+.user-badge { min-height: 42px; }
+.modal { width: min(100%, 480px); }

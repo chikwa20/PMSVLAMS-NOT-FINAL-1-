@@ -1,256 +1,260 @@
-// ================================================
-// PMSVS – Stall Map Component
-// Reusable SVG-based stall map with role-aware detail panel
-// Usage: StallMap.init({ containerId, detailPanelId, role, onStallClick })
-// ================================================
-
+// Public Leaflet stall directory aligned to the supplied market site-plan image.
 var StallMap = (function () {
-
-  // Section layout config – columns per section, base coords
-  var SECTIONS = [
-    { name: 'Wet Section',       color: '#0ea5e9', col: 0 },
-    { name: 'Dry Section',       color: '#f97316', col: 1 },
-    { name: 'Cooked Food',       color: '#a855f7', col: 2 },
-    { name: 'Vegetable Section', color: '#22c55e', col: 3 }
-  ];
-
-  var DOT_R     = 14;   // dot radius px
-  var COL_W     = 160;  // px per section column
-  var ROW_H     = 40;   // px per row
-  var PAD_X     = 60;
-  var PAD_Y     = 60;
-  var LEGEND_H  = 36;
-
-  // Status → fill colors
-  var STATUS_COLOR = {
-    'Occupied':  '#ef4444',   // red
-    'Available': '#22c55e',   // green
-    'Reserved':  '#eab308'    // yellow
+  var PLAN_WIDTH = 1252;
+  var PLAN_HEIGHT = 594;
+  var MARKET_BOUNDS = null;
+  var STATUS_CLASS = {
+    'Available': 'available',
+    'Occupied': 'occupied',
+    'Reserved': 'reserved',
+    'For Application': 'for-application',
+    'Maintenance': 'maintenance'
   };
+  var _containerId = 'stallMapContainer';
+  var _panelId = 'stallDetailPanel';
+  var _stalls = [];
+  var _map = null;
+  var _markers = [];
+  var _filter = { section: '', status: '' };
+  var _selectedId = null;
+  var _options = {};
 
-  var _role        = 'public';
-  var _containerId = '';
-  var _panelId     = '';
-  var _onStallClick = null;
-  var _currentFilter = { section: '', status: '' };
-
-  // ---- Public API ----
-  function init(opts) {
-    _role         = opts.role         || 'public';
-    _containerId  = opts.containerId  || 'stallMapContainer';
-    _panelId      = opts.detailPanelId || 'stallDetailPanel';
-    _onStallClick = opts.onStallClick || null;
-    render();
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+    });
   }
 
-  function render() {
+  function init(options) {
+    options = options || {};
+    _options = options;
+    _containerId = options.containerId || _containerId;
+    _panelId = options.detailPanelId || _panelId;
+    _stalls = Array.isArray(options.stalls) ? options.stalls.slice() : [];
+    _filter = { section: '', status: '' };
     var container = document.getElementById(_containerId);
     if (!container) return;
-
-    var stalls  = dbGet(KEYS.stalls,  SEED_STALLS);
-    var vendors = dbGet(KEYS.vendors, SEED_VENDORS);
-    var bills   = dbGet(KEYS.bills,   SEED_BILLS);
-    var today   = todayISO();
-
-    // Apply filters
-    var filtered = stalls.filter(function (s) {
-      var secOk = !_currentFilter.section || s.section === _currentFilter.section;
-      var stOk  = !_currentFilter.status  || s.status  === _currentFilter.status;
-      return secOk && stOk;
-    });
-
-    // Group stalls per section
-    var groups = {};
-    SECTIONS.forEach(function (sec) { groups[sec.name] = []; });
-    filtered.forEach(function (s) {
-      if (!groups[s.section]) groups[s.section] = [];
-      groups[s.section].push(s);
-    });
-
-    // Compute SVG dims
-    var maxRows = 0;
-    SECTIONS.forEach(function (sec) {
-      if (groups[sec.name].length > maxRows) maxRows = groups[sec.name].length;
-    });
-    var svgW = PAD_X * 2 + SECTIONS.length * COL_W;
-    var svgH = PAD_Y + LEGEND_H + Math.max(maxRows, 1) * ROW_H + PAD_Y;
-
-    var svgParts = [
-      '<svg id="stallMapSVG" width="100%" viewBox="0 0 '+svgW+' '+svgH+'" style="display:block;max-width:100%;cursor:default;" xmlns="http://www.w3.org/2000/svg">'
-    ];
-
-    // Section column headers
-    SECTIONS.forEach(function (sec, ci) {
-      var cx = PAD_X + ci * COL_W + COL_W / 2;
-      svgParts.push(
-        '<rect x="'+(PAD_X + ci*COL_W - 4)+'" y="'+(PAD_Y - 26)+'" width="'+(COL_W - 8)+'" height="20" rx="4" fill="'+sec.color+'" opacity="0.15"/>' +
-        '<text x="'+cx+'" y="'+(PAD_Y - 10)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+sec.color+'">'+sec.name+'</text>'
-      );
-    });
-
-    // Stall dots
-    SECTIONS.forEach(function (sec, ci) {
-      var sectionStalls = groups[sec.name] || [];
-      sectionStalls.forEach(function (s, ri) {
-        var cx = PAD_X + ci * COL_W + COL_W / 2;
-        var cy = PAD_Y + LEGEND_H + ri * ROW_H;
-        var fill = STATUS_COLOR[s.status] || '#94a3b8';
-
-        // Payment ring color (collector/supervisor only)
-        var ringColor = '';
-        if ((_role === 'collector' || _role === 'supervisor') && s.vendorId) {
-          var ps = stallPaymentStatus(s.vendorId);
-          if      (ps === 'Overdue')       ringColor = '#dc2626';
-          else if (ps === 'Unpaid')        ringColor = '#f97316';
-          else if (ps === 'Partially Paid')ringColor = '#eab308';
-          else if (ps === 'Paid')          ringColor = '#16a34a';
-        }
-
-        svgParts.push(
-          '<g class="stall-dot-g" data-id="'+s.id+'" style="cursor:pointer;">' +
-          /* outer payment ring */
-          (ringColor ? '<circle cx="'+cx+'" cy="'+cy+'" r="'+(DOT_R+4)+'" fill="none" stroke="'+ringColor+'" stroke-width="2.5" stroke-dasharray="4 2"/>' : '') +
-          /* main dot */
-          '<circle cx="'+cx+'" cy="'+cy+'" r="'+DOT_R+'" fill="'+fill+'" stroke="#fff" stroke-width="2" class="stall-dot"/>' +
-          /* stall number label */
-          '<text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" pointer-events="none">'+escHtml(s.number)+'</text>' +
-          /* tooltip rect (shown on hover via CSS) */
-          '<title>'+escHtml(s.number)+' – '+escHtml(s.section)+'</title>' +
-          '</g>'
-        );
-      });
-    });
-
-    svgParts.push('</svg>');
-
-    // Legend
-    var legendHtml =
-      '<div class="map-legend">' +
-      '<span class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span>Available</span>' +
-      '<span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Occupied</span>' +
-      '<span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>Reserved</span>' +
-      ((_role==='collector'||_role==='supervisor') ?
-        '<span class="legend-item"><span class="legend-dot" style="border:2px solid #dc2626;background:transparent;width:12px;height:12px;border-radius:50%;display:inline-block;"></span>Overdue</span>' +
-        '<span class="legend-item"><span class="legend-dot" style="border:2px solid #f97316;background:transparent;width:12px;height:12px;border-radius:50%;display:inline-block;"></span>Unpaid</span>'
-        : '') +
-      '</div>';
-
-    // Filters
-    var sections = SECTIONS.map(function (s) { return s.name; });
-    var filterHtml =
-      '<div class="map-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
-      '<select id="mapSectionFilter" class="form-input" style="width:160px;" onchange="StallMap.setFilter(\'section\',this.value)">' +
-        '<option value="">All Sections</option>' +
-        sections.map(function(s){ return '<option value="'+s+'"'+(s===_currentFilter.section?' selected':'')+'>'+s+'</option>'; }).join('') +
-      '</select>' +
-      '<select id="mapStatusFilter" class="form-input" style="width:140px;" onchange="StallMap.setFilter(\'status\',this.value)">' +
-        '<option value="">All Statuses</option>' +
-        ['Available','Occupied','Reserved'].map(function(s){ return '<option value="'+s+'"'+(s===_currentFilter.status?' selected':'')+'>'+s+'</option>'; }).join('') +
-      '</select>' +
-      '</div>';
-
-    container.innerHTML = filterHtml + svgParts.join('') + legendHtml;
-
-    // Attach click handlers
-    container.querySelectorAll('.stall-dot-g').forEach(function (g) {
-      g.addEventListener('click', function () {
-        var sid = g.getAttribute('data-id');
-        showDetail(sid, stalls, vendors, bills, today);
-        if (_onStallClick) _onStallClick(sid);
-      });
-    });
-
-    // Count badges
-    var countEl = document.getElementById('mapCountBadges');
-    if (countEl) {
-      var avCount = stalls.filter(function(s){ return s.status==='Available'; }).length;
-      var ocCount = stalls.filter(function(s){ return s.status==='Occupied'; }).length;
-      var reCount = stalls.filter(function(s){ return s.status==='Reserved'; }).length;
-      countEl.innerHTML =
-        '<span class="map-count-badge map-count-green">'+avCount+' Available</span>' +
-        '<span class="map-count-badge map-count-red">'+ocCount+' Occupied</span>' +
-        '<span class="map-count-badge map-count-yellow">'+reCount+' Reserved</span>';
+    if (!window.L) {
+      container.innerHTML = '<p class="map-load-error">The interactive map library could not load. Check your internet connection and reload the page.</p>';
+      return;
     }
-  }
+    MARKET_BOUNDS = L.latLngBounds([0, 0], [PLAN_HEIGHT, PLAN_WIDTH]);
 
-  function setFilter(key, val) {
-    _currentFilter[key] = val;
-    render();
-  }
+    container.innerHTML = '<div class="map-toolbar"><label>Section<select id="mapSectionFilter" aria-label="Filter stalls by section"><option value="">All sections</option></select></label><label>Status<select id="mapStatusFilter" aria-label="Filter stalls by status"><option value="">All statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>For Application</option><option>Maintenance</option></select></label><span class="map-zoom-hint">Use + / − or pinch to zoom</span></div><div id="marketLeafletMap" role="region" aria-label="Zoomable Minglanilla Public Market site plan"></div><p class="map-image-caption">Stall dots follow the supplied market site plan and current stall records.</p><div class="map-legend" aria-label="Stall status legend"><span class="legend-item"><i class="legend-dot available"></i>Available</span><span class="legend-item"><i class="legend-dot occupied"></i>Occupied</span><span class="legend-item"><i class="legend-dot reserved"></i>Reserved</span><span class="legend-item"><i class="legend-dot for-application"></i>For application</span><span class="legend-item"><i class="legend-dot maintenance"></i>Maintenance</span></div>';
 
-  function showDetail(stallId, stalls, vendors, bills, today) {
+    var sections = Array.from(new Set(_stalls.map(function (stall) { return stall.section; }).filter(Boolean))).sort();
+    var sectionSelect = document.getElementById('mapSectionFilter');
+    sections.forEach(function (section) {
+      var option = document.createElement('option'); option.value = section; option.textContent = section;
+      sectionSelect.appendChild(option);
+    });
+    sectionSelect.addEventListener('change', function () { _filter.section = sectionSelect.value; renderMarkers(); });
+    document.getElementById('mapStatusFilter').addEventListener('change', function (event) { _filter.status = event.target.value; renderMarkers(); });
+
+    if (_map) _map.remove();
+    _map = L.map('marketLeafletMap', {
+      crs: L.CRS.Simple,
+      center: [PLAN_HEIGHT / 2, PLAN_WIDTH / 2],
+      zoom: 0,
+      minZoom: -3,
+      maxZoom: 2,
+      maxBounds: MARKET_BOUNDS,
+      maxBoundsViscosity: 1,
+      zoomControl: true,
+      scrollWheelZoom: true,
+      doubleClickZoom: true,
+      touchZoom: true,
+      keyboard: true,
+      zoomSnap: 0.25
+    });
+    L.imageOverlay('/image/market-stall-plan-clean.png', MARKET_BOUNDS).addTo(_map);
+    _map.setMaxBounds(MARKET_BOUNDS);
+    _map.fitBounds(MARKET_BOUNDS);
+    _map.on('zoomend', resizeMarkers);
+    renderMarkers();
+    renderCounts();
+    showEmptyDetails();
+    if (['supervisor','staff'].includes(_options.role) && _options.onAddLocation) {
+      _map.on('click', function (event) {
+        var x=event.latlng.lng, y=PLAN_HEIGHT-event.latlng.lat;
+        var blocks=[{left:35,right:470,top:120,bottom:310,section:'West Block'},{left:515,right:760,top:115,bottom:325,section:'Central Block'},{left:815,right:1240,top:120,bottom:290,section:'East Block'}];
+        var block=blocks.find(function(area){return x>=area.left&&x<=area.right&&y>=area.top&&y<=area.bottom;});
+        if(!block){if(_options.onAddLocationError)_options.onAddLocationError('Click inside one of the three stall blocks on the map.');return;}
+        var occupied=_markers.some(function(marker){var p=marker.getLatLng();return Math.hypot(p.lng-x,(PLAN_HEIGHT-p.lat)-y)<26;});
+        if(occupied){if(_options.onAddLocationError)_options.onAddLocationError('That point is too close to an existing stall dot. Choose another spot.');return;}
+        _options.onAddLocation({x:Math.round(x),y:Math.round(y),section:block.section});
+      });
+    }
     var panel = document.getElementById(_panelId);
-    if (!panel) return;
-    var s = stalls.find(function (x) { return x.id === stallId; });
-    if (!s) return;
-
-    var v   = s.vendorId ? vendors.find(function (x) { return x.id === s.vendorId; }) : null;
-    var clr = STATUS_COLOR[s.status] || '#94a3b8';
-    var stCls = s.status==='Occupied' ? 'badge-occupied' : s.status==='Reserved' ? 'badge-warning' : 'badge-active';
-
-    var html = '<div class="map-detail-inner">';
-    html += '<div class="map-detail-header" style="border-left:4px solid '+clr+';">';
-    html += '<span class="map-detail-code">'+escHtml(s.number)+'</span>';
-    html += '<span class="badge '+stCls+'" style="margin-left:8px;">'+escHtml(s.status)+'</span>';
-    html += '</div>';
-    html += mapDr('Section',    s.section);
-    html += mapDr('Size',       s.length+'m × '+s.width+'m');
-    html += mapDr('Monthly Rate', formatPeso(s.rate));
-
-    // Role-gated vendor info
-    if (_role !== 'public') {
-      html += '<hr style="margin:10px 0;border:none;border-top:1px solid var(--border);">';
-      html += mapDr('Vendor',    v ? escHtml(v.name) : '—');
-      if (_role === 'supervisor' || _role === 'collector') {
-        html += mapDr('Shop Type',   v ? escHtml(v.shopType||'—') : '—');
-        html += mapDr('Contact',     v ? escHtml(v.contact||'—') : '—');
-
-        if (v) {
-          // Payment status
-          var ps = stallPaymentStatus(v.id);
-          var psCls = ps==='Paid'?'badge-active': ps==='Overdue'?'badge-inactive': ps==='Unpaid'?'badge-pending':'badge-warning';
-          html += '<div class="map-detail-row"><span class="map-detail-label">Payment</span><span class="map-detail-value"><span class="badge '+psCls+'">'+ps+'</span></span></div>';
-
-          // Outstanding balance
-          var vBills = bills.filter(function(b){ return b.vendorId===v.id && b.status!=='Paid'; });
-          var balance = vBills.reduce(function(sum,b){ return sum+(b.amount-b.paid); },0);
-          if (balance > 0) html += mapDr('Balance Due', '<span style="color:#dc2626;font-weight:700;">'+formatPeso(balance)+'</span>');
+    panel.addEventListener('click', function (event) {
+      var link = event.target.closest('[data-apply-stall]');
+      if (!link) return;
+      event.preventDefault();
+      var stallId = link.getAttribute('data-apply-stall');
+      var intent = link.getAttribute('data-apply-intent');
+      fetch('/api/session').then(function (response) { return response.ok ? response.json() : null; }).then(function (result) {
+        if (result && result.user && result.user.role === 'vendor') {
+          window.location.assign('/portal?applyStall=' + encodeURIComponent(stallId));
+        } else if (result && result.user) {
+          window.location.assign('/portal');
+        } else {
+          window.location.assign('/html/' + (intent === 'login' ? 'login.html' : 'register.html') + '?stall=' + encodeURIComponent(stallId));
         }
+      }).catch(function () {
+        window.location.assign('/html/register.html?stall=' + encodeURIComponent(stallId));
+      });
+    });
+    window.setTimeout(function () { if (_map) _map.invalidateSize(); }, 100);
+  }
 
-        if (_role === 'supervisor') {
-          html += mapDr('Lease Start', v ? escHtml(v.leaseStart||'—') : '—');
-          html += mapDr('Lease End',   v ? escHtml(v.leaseEnd||'—') : '—');
-          if (v && v.leaseEnd) {
-            var ls = leaseStatus(v.leaseEnd);
-            var lsCls = ls==='Active'?'badge-active':ls==='Expiring Soon'?'badge-warning':'badge-inactive';
-            html += '<div class="map-detail-row"><span class="map-detail-label">Lease Status</span><span class="map-detail-value"><span class="badge '+lsCls+'">'+ls+'</span></span></div>';
-          }
-        }
+  // Slot centers are aligned to the three stall blocks in the supplied site plan.
+  // Existing seed map_x/map_y values (12..52 and 15/35/55) map to five representative
+  // columns and three rows; new records without a position use the next open dot slot.
+  function positionStalls() {
+    var left = { x: [69, 116, 173, 220, 278, 325, 389, 436], y: [169, 225, 281] };
+    var middle = { x: [546, 593, 641, 688, 737], y: [138, 194, 251, 297] };
+    var right = { x: [840, 887, 943, 990, 1060, 1108, 1165, 1212], y: [144, 202, 258] };
+    var slots = [];
+    [left, middle, right].forEach(function (block) {
+      block.y.forEach(function (y) { block.x.forEach(function (x) { slots.push({ x: x, y: y }); }); });
+    });
+    var positioned = {}, used = {};
+    _stalls.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); }).forEach(function (stall) {
+      var x = Number(stall.mapX), y = Number(stall.mapY), point = null;
+      if (x > 0 && x <= 100 && y > 0 && y <= 100) {
+        var col = Math.max(0, Math.min(4, Math.round((x - 12) / 10)));
+        var row = Math.max(0, Math.min(2, Math.round((y - 15) / 20)));
+        var legacyX = [69, 325, 641, 943, 1212][col];
+        var legacyY = col < 2 ? left.y[row] : col === 2 ? middle.y[row] : right.y[row];
+        point = { x: legacyX, y: legacyY };
+      } else if (x > 0 && x < PLAN_WIDTH && y > 0 && y < PLAN_HEIGHT) {
+        point = { x: x, y: y };
       }
+      if (point && !used[point.x + ':' + point.y]) {
+        positioned[stall.id] = point;
+        used[point.x + ':' + point.y] = true;
+      }
+    });
+    var freeSlots = slots.filter(function (slot) { return !used[slot.x + ':' + slot.y]; });
+    _stalls.slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); }).forEach(function (stall) {
+      if (positioned[stall.id]) return;
+      var next = freeSlots.shift();
+      if (!next) return;
+      positioned[stall.id] = next;
+    });
+    return positioned;
+  }
+
+  function filteredStalls() {
+    return _stalls.filter(function (stall) {
+      return (!_filter.section || stall.section === _filter.section) && (!_filter.status || stall.status === _filter.status);
+    });
+  }
+
+  function markerSize() {
+    return Math.max(12, Math.min(28, 14 + Math.round((_map.getZoom() + 0.5) * 5)));
+  }
+
+  function iconFor(stall) {
+    var size = markerSize();
+    var status = STATUS_CLASS[stall.status] || 'maintenance';
+    var selected = stall.id === _selectedId ? ' is-selected' : '';
+    var label = 'Stall ' + stall.number + ', ' + stall.status + '. Select for details.';
+    return L.divIcon({
+      className: 'stall-marker-shell',
+      html: '<span class="stall-marker-dot ' + status + selected + '" style="--dot-size:' + size + 'px"><span class="stall-marker-number">' + esc(stall.number) + '</span></span>',
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2]
+    });
+  }
+
+  function renderMarkers() {
+    if (!_map) return;
+    _markers.forEach(function (marker) { _map.removeLayer(marker); });
+    _markers = [];
+    var positions = positionStalls();
+    filteredStalls().forEach(function (stall) {
+      var label = 'Stall ' + stall.number + ', ' + stall.status + ', ' + stall.section + '. Select for details.';
+      var point = positions[stall.id];
+      if (!point) return;
+      var marker = L.marker([PLAN_HEIGHT - point.y, point.x], {
+        icon: iconFor(stall),
+        stallId: stall.id,
+        keyboard: true,
+        title: label,
+        alt: label,
+        riseOnHover: true
+      }).addTo(_map);
+      marker.on('click', function () {
+        _selectedId = stall.id;
+        _markers.forEach(function (item) {
+          var selectedStall = _stalls.find(function (candidate) { return candidate.id === item.options.stallId; });
+          if (selectedStall) item.setIcon(iconFor(selectedStall));
+        });
+        showDetail(stall);
+        if (_options.onStallClick) _options.onStallClick(stall.id);
+      });
+      _markers.push(marker);
+    });
+    if (_selectedId && !filteredStalls().some(function (stall) { return stall.id === _selectedId; })) {
+      _selectedId = null;
+      showEmptyDetails();
     }
-
-    html += '</div>';
-    panel.innerHTML = html;
-    panel.style.display = 'block';
   }
 
-  function mapDr(label, val) {
-    return '<div class="map-detail-row"><span class="map-detail-label">'+label+'</span><span class="map-detail-value">'+val+'</span></div>';
+  function resizeMarkers() {
+    _markers.forEach(function (marker) {
+      var stall = _stalls.find(function (item) { return item.id === marker.options.stallId; });
+      if (stall) marker.setIcon(iconFor(stall));
+    });
   }
 
-  function refreshCounts() {
-    var stalls = dbGet(KEYS.stalls, SEED_STALLS);
+  function renderCounts() {
     var countEl = document.getElementById('mapCountBadges');
     if (!countEl) return;
-    var avCount = stalls.filter(function(s){ return s.status==='Available'; }).length;
-    var ocCount = stalls.filter(function(s){ return s.status==='Occupied'; }).length;
-    var reCount = stalls.filter(function(s){ return s.status==='Reserved'; }).length;
-    countEl.innerHTML =
-      '<span class="map-count-badge map-count-green">'+avCount+' Available</span>' +
-      '<span class="map-count-badge map-count-red">'+ocCount+' Occupied</span>' +
-      '<span class="map-count-badge map-count-yellow">'+reCount+' Reserved</span>';
+    var counts = { Available: 0, Occupied: 0, Reserved: 0, 'For Application': 0, Maintenance: 0 };
+    _stalls.forEach(function (stall) { if (Object.prototype.hasOwnProperty.call(counts, stall.status)) counts[stall.status] += 1; });
+    countEl.innerHTML = '<span class="map-count-badge map-count-green">' + counts.Available + ' Available</span>' +
+      '<span class="map-count-badge map-count-red">' + counts.Occupied + ' Occupied</span>' +
+      '<span class="map-count-badge map-count-yellow">' + counts.Reserved + ' Reserved</span>' +
+      '<span class="map-count-badge map-count-blue">' + counts['For Application'] + ' For application</span>' +
+      '<span class="map-count-badge map-count-gray">' + counts.Maintenance + ' Maintenance</span>';
   }
 
-  return { init: init, render: render, setFilter: setFilter, refreshCounts: refreshCounts };
+  function showEmptyDetails() {
+    var panel = document.getElementById(_panelId);
+    if (!panel) return;
+    var signin = !_options.role || _options.role === 'public' ? '<a class="map-signin-link" href="/html/login.html">Already have an account? Sign in</a>' : '';
+    panel.innerHTML = '<div class="map-empty-state"><span class="map-empty-icon" aria-hidden="true"><i class="ri-map-pin-2-line"></i></span><p class="eyebrow">STALL DETAILS</p><h3>Choose a stall dot</h3><p>Availability, stall size, and monthly rate will appear here. Select an available stall to apply.</p>' + signin + '</div>';
+  }
 
+  function showDetail(stall) {
+    var panel = document.getElementById(_panelId);
+    if (!panel) return;
+    panel.dataset.stallId = stall.id;
+    var status = STATUS_CLASS[stall.status] || 'maintenance';
+    panel.innerHTML = '<div class="map-detail-inner"><p class="eyebrow">STALL DETAILS</p>' +
+      '<div class="map-detail-header"><span class="map-detail-code">' + esc(stall.number) + '</span><span class="map-status-pill ' + status + '">' + esc(stall.status) + '</span></div>' +
+      '<div class="map-detail-row"><span class="map-detail-label">Market section</span><strong class="map-detail-value">' + esc(stall.section) + '</strong></div>' +
+      '<div class="map-detail-row"><span class="map-detail-label">Stall size</span><strong class="map-detail-value">' + esc(stall.length) + ' m × ' + esc(stall.width) + ' m</strong></div>' +
+      '<div class="map-detail-row"><span class="map-detail-label">Monthly rate</span><strong class="map-detail-value">₱' + Number(stall.rate || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</strong></div>' +
+      '<p class="map-detail-help">This stall is marked on the supplied Minglanilla Public Market plan.</p>' +
+      (stall.status === 'Available' ? (_options.role === 'vendor' ? '<div class="map-apply-actions"><button class="btn-primary" type="button" data-action="apply-stall" data-id="' + esc(stall.id) + '">Apply for this stall</button></div>' : (!_options.role || _options.role === 'public' ? '<div class="map-apply-actions"><a class="btn-primary" href="/html/register.html?stall=' + encodeURIComponent(stall.id) + '" data-apply-stall="' + esc(stall.id) + '" data-apply-intent="register">Apply for this stall</a><a class="map-signin-link" href="/html/login.html?stall=' + encodeURIComponent(stall.id) + '" data-apply-stall="' + esc(stall.id) + '" data-apply-intent="login">Already have an account? Sign in</a></div>' : '')) : '') + '</div>';
+    fetch('/api/public/stalls/' + encodeURIComponent(stall.id) + '/photos').then(function(r){return r.ok?r.json():null;}).then(function(result){
+      if(!result||!result.data||panel.dataset.stallId!==stall.id||!result.data.length)return;
+      var gallery='<section class="map-stall-photos"><h4>Stall photos</h4><div>' + result.data.map(function(photo){return '<figure><img src="' + esc(photo.url) + '" alt="' + esc(photo.caption||('Photo of stall '+stall.number)) + '" loading="lazy">' + (photo.caption?'<figcaption>'+esc(photo.caption)+'</figcaption>':'') + '</figure>';}).join('') + '</div></section>';
+      panel.querySelector('.map-detail-inner')?.insertAdjacentHTML('beforeend',gallery);
+    }).catch(function(){});
+  }
+
+  function updateStalls(stalls) {
+    if (!Array.isArray(stalls)) return;
+    _stalls = stalls.slice();
+    renderMarkers();
+    renderCounts();
+    // Preserve the selected detail DOM during background refreshes. Rebuilding it
+    // every few seconds discards file selections and any partially entered edits.
+  }
+
+  return { init: init, updateStalls: updateStalls };
 })();

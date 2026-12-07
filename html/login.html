@@ -1,124 +1,59 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="../css/base.css" />
-  <link rel="stylesheet" href="../css/auth.css" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login – Public Market Stall Vendor System</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · Minglanilla Market</title>
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/portal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" />
 </head>
-<body class="auth-page">
-
-  <div class="auth-container">
-    <div class="auth-card">
-
-      <div class="auth-logo">
-        <div class="auth-logo-icon"><i class="ri-store-2-line"></i></div>
-        <h1 class="auth-title">Minglanilla Public Market</h1>
-        <p class="auth-subtitle">Stall Vendor &amp; Leasing System</p>
-      </div>
-
-      <h2 class="auth-form-title">Sign In</h2>
-      <p class="form-error" id="loginError"></p>
-
-      <form id="loginForm" onsubmit="doLogin(); return false;">
-      <div class="form-group">
-        <label for="loginUser">Username <span class="required">*</span></label>
-        <input type="text" id="loginUser" class="form-input" placeholder="Enter your username" autocomplete="username" required />
-      </div>
-
-      <div class="form-group">
-        <label for="loginPassword">Password <span class="required">*</span></label>
-        <div class="password-field">
-          <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" autocomplete="current-password" required />
-          <button type="button" class="password-toggle" onclick="togglePassword('loginPassword','loginPassIcon')" tabindex="-1" aria-label="Toggle password">
-            <i class="ri-eye-off-line" id="loginPassIcon"></i>
-          </button>
-        </div>
-      </div>
-
-      <button class="btn-primary btn-full" type="submit">
-        <i class="ri-login-box-line"></i> Sign In
-      </button>
+<body class="portal-page auth-screen">
+  <main class="auth-shell">
+    <section class="auth-panel">
+      <a class="portal-brand" href="/html/index.html"><span class="portal-brand-mark"><i class="ri-store-2-line"></i></span><span><strong>Minglanilla Market</strong><small>Stall and Vendor Management</small></span></a>
+      <p class="eyebrow">MARKET OPERATIONS</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to manage your market account.</p>
+      <form id="loginForm" class="portal-form">
+        <label>Username<input name="username" autocomplete="username" required /></label>
+        <label>Password<div class="password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>
+        <p id="loginError" class="form-message" role="alert"></p>
+        <button class="btn-primary" type="submit">Sign in <i class="ri-arrow-right-line"></i></button>
       </form>
-
-      <div class="auth-footer">
-        <p>Don't have an account? <a href="register.html">Register as Vendor</a></p>
-        <p><a href="index.html"><i class="ri-arrow-left-line"></i> Back to Home</a></p>
-      </div>
-
-      <div class="auth-demo">
-        <p><strong>Demo Accounts</strong></p>
-        <p>Supervisor: perezvisor / perez123</p>
-        <p>Staff: anastaff / ana123</p>
-        <p>Collector: jetcollector / jet123</p>
-        <p>Vendor: gimangvendor / gimang123</p>
-        <p>Vendor 2: nikkavendor / nikka123</p>
-      </div>
-
-    </div>
-  </div>
-
-  <script src="../js/app.js"></script>
+      <div class="auth-links"><span>New vendor or applicant?</span> <a href="/html/register.html">Create an account</a></div>
+      <a class="back-link" href="/html/index.html"><i class="ri-arrow-left-line"></i> Public market page</a>
+      <details class="demo-access"><summary>Defense demo accounts</summary><p>Administrator: perezvisor / perez123</p><p>Leasing officer: jerald / jerald123</p><p>Collection officer: jet / jet12345</p><p>Vendor: michaelS / michaelS123</p><p>Vendor: jairoshC / jairoshC123</p></details>
+    </section>
+  </main>
   <script>
-    /* Force seed refresh if old format data stored */
-    (function(){
-      try {
-        var raw = localStorage.getItem(KEYS.users);
-        if (raw) {
-          var stored = JSON.parse(raw);
-          /* Old format had email field instead of username */
-          var hasOld = stored.some(function(u){ return !u.username && u.email && u.email.indexOf('@') === -1; });
-          /* If users array is missing staff role entirely, reset */
-          var hasStaff = stored.some(function(u){ return u.role === 'staff'; });
-          if (!hasStaff || hasOld) {
-            localStorage.removeItem(KEYS.users);
-            localStorage.removeItem(KEYS.vendors);
-            localStorage.removeItem(KEYS.stalls);
-          }
-        }
-      } catch(e) {}
-    })();
-
-    /* Redirect if already logged in */
-    (function(){
-      var s = getSession();
-      if (s) window.location.href = dashboardFor(s.role);
-    })();
-
-    function togglePassword(inputId, iconId) {
-      var input = document.getElementById(inputId);
-      var icon  = document.getElementById(iconId);
-      if (input.type === 'password') { input.type = 'text'; icon.className = 'ri-eye-line'; }
-      else { input.type = 'password'; icon.className = 'ri-eye-off-line'; }
-    }
-
-    function doLogin() {
-      var uname    = document.getElementById('loginUser').value.trim().toLowerCase();
-      var password = document.getElementById('loginPassword').value;
-      var errEl    = document.getElementById('loginError');
-      errEl.textContent = '';
-
-      if (!uname || !password) {
-        errEl.textContent = 'Please enter your username and password.';
-        return;
-      }
-
-      var users = dbGet(KEYS.users, SEED_USERS);
-      /* Match on username field (or fallback to email for legacy seeds) */
-      var user = users.find(function(u){
-        var un = (u.username || u.email || '').toLowerCase();
-        return un === uname && u.password === password;
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        const icon = button.querySelector('i');
+        icon.classList.toggle('ri-eye-line', !reveal);
+        icon.classList.toggle('ri-eye-off-line', reveal);
+        button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+        button.setAttribute('aria-pressed', String(reveal));
       });
-
-      if (!user) { errEl.textContent = 'Invalid username or password.'; return; }
-      if (user.status !== 'Active') { errEl.textContent = 'Your account is inactive. Contact the administrator.'; return; }
-
-      setSession({ id: user.id, name: user.name, username: user.username || user.email, role: user.role });
-      auditLog(user.id, user.name, 'login', 'User', user.id, 'User logged in.');
-      window.location.href = dashboardFor(user.role);
-    }
-
+    });
+    const form = document.getElementById('loginForm');
+    const errorBox = document.getElementById('loginError');
+    const requestedStall = new URLSearchParams(location.search).get('stall');
+    const portalTarget = requestedStall ? '/portal?applyStall=' + encodeURIComponent(requestedStall) : '/portal';
+    fetch('/api/session').then(r => { if (r.ok) location.replace(portalTarget); }).catch(() => {});
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); errorBox.textContent = '';
+      const fields = new FormData(form);
+      try {
+        const response = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({username:fields.get('username'), password:fields.get('password')}) });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || 'Sign in failed.');
+        location.assign(requestedStall ? portalTarget : (result.redirect || '/portal'));
+      } catch (error) { errorBox.textContent = error.message || 'Could not reach the market server.'; }
+    });
   </script>
 </body>
 </html>

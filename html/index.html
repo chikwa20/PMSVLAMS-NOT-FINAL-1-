@@ -1,187 +1,122 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="../css/base.css" />
-  <link rel="stylesheet" href="../css/landing.css" />
-  <link rel="stylesheet" href="../css/stall-map.css" />
-  <link rel="stylesheet" href="../css/index.css" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minglanilla Public Market – Stall Vendor System</title>
+  <title>Minglanilla Public Market – Vendor Stall Leasing</title>
+  <link rel="stylesheet" href="../css/base.css?v=4" />
+  <link rel="stylesheet" href="../css/landing.css?v=4" />
+  <link rel="stylesheet" href="../css/stall-map.css?v=7" />
+  <link rel="stylesheet" href="../css/index.css?v=4" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 </head>
 <body class="landing-page">
-
-  <!-- NAVBAR -->
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div class="nav-container">
-      <div class="nav-brand">
-        <i class="ri-store-2-line brand-icon"></i>
-        <span class="brand-name">MarketVend</span>
-      </div>
-      <ul class="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#stallmap">Stall Map</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="login.html" class="btn-login">Sign In</a></li>
+      <a href="#home" class="nav-brand">
+        <span class="nav-seal" aria-hidden="true"><i class="ri-community-line"></i></span>
+        <span class="nav-brand-text">
+          <span class="nav-brand-title">Minglanilla Public Market</span>
+          <span class="nav-brand-sub">Vendor Stall Leasing and Management System</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <i class="ri-menu-line"></i>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="is-active"><i class="ri-home-5-line" aria-hidden="true"></i> Home</a></li>
+        <li><a href="#about"><i class="ri-information-line" aria-hidden="true"></i> About</a></li>
+        <li><a href="#stallmap"><i class="ri-store-2-line" aria-hidden="true"></i> Stalls</a></li>
+        <li><a href="#contact"><i class="ri-mail-line" aria-hidden="true"></i> Contact</a></li>
       </ul>
+
+      <a href="login.html" class="btn-login"><i class="ri-user-line" aria-hidden="true"></i> Login</a>
     </div>
   </nav>
 
-  <!-- HERO -->
   <section class="hero" id="home">
-    <div class="hero-content">
-      <span class="hero-eyebrow">
-        <i class="ri-map-pin-line"></i> Minglanilla Public Market, Cebu
-      </span>
-      <h1>Smarter market<br>management, together</h1>
-      <p class="hero-subtitle">
-        Track vendors, stalls, leases, collections, utilities and violations — all in one place, built for the people who keep the market running.
-      </p>
-      <div class="hero-buttons">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Minglanilla, Cebu</p>
+        <h1>Minglanilla<br />Public Market</h1>
+        <p class="hero-subtitle">
+          Find your place in the market. Check stall availability and access your vendor account in one simple place.
+        </p>
         <a href="login.html" class="btn-primary" id="openDashboardBtn">
-          <i class="ri-dashboard-line"></i> Open Dashboard
+          Get Started <i class="ri-arrow-right-line" aria-hidden="true"></i>
         </a>
-        <a href="#stallmap" class="btn-outline">View Stall Map</a>
       </div>
     </div>
+
   </section>
 
-  <!-- PUBLIC STALL MAP -->
-  <section class="stall-map-section" id="stallmap">
-    <div class="container">
-      <span class="section-eyebrow">Market Layout</span>
-      <h2 class="section-title">Stall Availability Map</h2>
-      <p class="section-desc">
-        Browse available stalls in the Minglanilla Public Market. Click any stall dot to see its details. Hover to see the stall code.
-      </p>
-
-      <!-- Count badges -->
-      <div class="stall-count-row" id="mapCountBadges">
-        <span class="map-count-badge map-count-green">— Available</span>
-        <span class="map-count-badge map-count-red">— Occupied</span>
-        <span class="map-count-badge map-count-yellow">— Reserved</span>
-      </div>
-
-      <div class="stall-map-layout">
-        <div class="stall-map-canvas">
-          <div id="stallMapContainer"></div>
-        </div>
-        <div class="stall-map-panel" id="stallDetailPanel">
-          <p style="color:var(--text-muted);font-size:13px;">Click a stall dot to see details.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
   <section class="about-section" id="about">
     <div class="container">
-      <span class="section-eyebrow">What we do</span>
-      <h2 class="section-title">Built for local market administrators</h2>
+      <div class="about-layout">
+        <div class="about-media">
+          <div class="about-media-accent" aria-hidden="true"></div>
+          <img
+            src="../image/market-interior.jpg"
+            alt="Interior aisle of Minglanilla Public Market"
+            width="640"
+            height="480"
+          />
+        </div>
+        <div class="about-copy">
+          <span class="about-accent-bar" aria-hidden="true"></span>
+          <h2>A More Organized and Efficient Public Market</h2>
+          <p>
+            This system is designed to support the Municipality of Minglanilla in managing public market operations through a centralized digital platform. It aims to improve record-keeping, stall monitoring, and transaction transparency.
+          </p>
+        </div>
+      </div>
+    </div>
+    <svg class="about-watermark" viewBox="0 0 420 220" aria-hidden="true">
+      <path fill="currentColor" d="M40 180 L40 110 L70 80 L100 110 L100 180 Z M110 180 L110 95 L150 55 L190 95 L190 180 Z M200 180 L200 100 L245 60 L290 100 L290 180 Z M60 180 L60 140 L320 140 L320 180 Z M300 180 L300 120 L340 85 L380 120 L380 180 Z"/>
+      <circle cx="150" cy="40" r="18" fill="currentColor" opacity="0.5"/>
+    </svg>
+  </section>
+
+  <section class="stall-map-section" id="stallmap">
+    <div class="container">
+      <h2 class="section-title">Stall Availability Map</h2>
       <p class="section-desc">
-        The <strong>Public Market Stall Vendor System</strong> helps local government units manage their public market operations with less paperwork and more clarity.
+        Explore the supplied market site plan. Select a stall dot to view its current section, availability, size, and rental rate.
       </p>
-      <div class="about-grid">
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-store-line"></i></div>
-          <h3>Stall Management</h3>
-          <p>Monitor all stalls in the market, track occupancy status, and manage stall assignments for registered vendors.</p>
+      <div class="stall-count-row" id="mapCountBadges">
+        <span class="map-count-badge map-count-green">— Available</span>
+      </div>
+      <div class="stall-map-layout">
+        <div class="stall-map-canvas">
+          <div id="stallMapContainer" aria-label="Interactive Minglanilla Public Market stall directory map"></div>
         </div>
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-group-line"></i></div>
-          <h3>Vendor Profiles</h3>
-          <p>Keep complete records of market vendors including contact details, shop type, stall assignments, and lease information.</p>
-        </div>
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-file-text-line"></i></div>
-          <h3>Lease Contracts</h3>
-          <p>Track lease agreements, contract durations, and renewal deadlines for every vendor in the market.</p>
-        </div>
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-coins-line"></i></div>
-          <h3>Fee Collections</h3>
-          <p>Record daily rental and market fee collections from vendors and generate non-editable electronic receipts.</p>
-        </div>
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-flashlight-line"></i></div>
-          <h3>Utility Billing</h3>
-          <p>Calculate and collect water and electricity charges per vendor stall based on actual sub-meter readings.</p>
-        </div>
-        <div class="about-card">
-          <div class="about-icon"><i class="ri-error-warning-line"></i></div>
-          <h3>Violations Log</h3>
-          <p>Record market rule violations and track fines or penalties imposed on vendors for compliance monitoring.</p>
+        <div class="stall-map-panel" id="stallDetailPanel" aria-live="polite" aria-atomic="true">
+          <div class="map-empty-state"><span class="map-empty-icon" aria-hidden="true"><i class="ri-map-pin-2-line"></i></span><p class="eyebrow">STALL DETAILS</p><h3>Choose a stall dot</h3><p>Availability, stall size, and monthly rate will appear here.</p><a class="btn-primary" href="/html/register.html">Start an application</a><a class="map-signin-link" href="/html/login.html">Already have an account? Sign in</a></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <section class="features-section" id="features">
+  <footer class="footer" id="contact">
     <div class="container">
-      <span class="section-eyebrow">Core Features</span>
-      <h2 class="section-title">Everything the market needs</h2>
-      <div class="features-grid">
-        <div class="feature-item">
-          <div class="feature-icon green"><i class="ri-store-line"></i></div>
-          <div class="feature-text"><strong>Stall Assignment</strong><span>Assign physical stalls to vendors and track occupancy in real time</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon green"><i class="ri-user-line"></i></div>
-          <div class="feature-text"><strong>Vendor &amp; Stall Profiling</strong><span>Maintain detailed records for every vendor and stall in the market</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon blue"><i class="ri-file-text-line"></i></div>
-          <div class="feature-text"><strong>Lease Management</strong><span>Monitor lease agreements, start dates, end dates, renewals, and expiry alerts</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon green"><i class="ri-bank-card-line"></i></div>
-          <div class="feature-text"><strong>Rental &amp; Fee Collection</strong><span>Bill vendors and record monthly rental, market fees, and utility payments</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon amber"><i class="ri-flashlight-line"></i></div>
-          <div class="feature-text"><strong>Utility Billing</strong><span>Track water and electricity usage and generate utility bills per stall</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon red"><i class="ri-error-warning-line"></i></div>
-          <div class="feature-text"><strong>Penalties &amp; Violations</strong><span>Log rule violations and track fines with automatic late-payment penalties</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon blue"><i class="ri-bar-chart-line"></i></div>
-          <div class="feature-text"><strong>LGU Reports</strong><span>Daily, weekly, and monthly collection reports for the Local Government Unit</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon green"><i class="ri-receipt-line"></i></div>
-          <div class="feature-text"><strong>Non-Editable Receipts</strong><span>Instant numbered official receipts for every payment, printable as PDF</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon blue"><i class="ri-shield-check-line"></i></div>
-          <div class="feature-text"><strong>Role-Based Access</strong><span>Supervisor, Staff, Collector, and Vendor each see only their own screens</span></div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-icon amber"><i class="ri-notification-3-line"></i></div>
-          <div class="feature-text"><strong>Notifications</strong><span>In-app notifications for bills, payments, lease expiry, and violations</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
+      <div class="footer-grid">
         <div>
-          <div class="nav-brand footer-brand-row">
-            <i class="ri-store-2-line brand-icon"></i>
-            <span class="brand-name">MarketVend System</span>
+          <div class="footer-brand">
+            <span class="nav-seal" aria-hidden="true"><i class="ri-community-line"></i></span>
+            <span class="footer-brand-title">Minglanilla Public Market</span>
           </div>
-          <p class="footer-desc">Minglanilla Public Market, Minglanilla, Cebu, Philippines</p>
+          <p class="footer-tagline">Together for a more organized market.</p>
         </div>
-        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;">
-          <a href="login.html" style="color:rgba(255,255,255,.5);font-size:13px;">Sign In</a>
-          <a href="register.html" style="color:rgba(255,255,255,.5);font-size:13px;">Register</a>
-          <a href="#stallmap" style="color:rgba(255,255,255,.5);font-size:13px;">Stall Map</a>
+        <div class="footer-contact">
+          <span><i class="ri-map-pin-line" aria-hidden="true"></i> Minglanilla Public Market, Cebu</span>
+          <a href="mailto:mpublicmarket@gmail.com"><i class="ri-mail-line" aria-hidden="true"></i> mpublicmarket@gmail.com</a>
+        </div>
+        <div class="footer-social" aria-label="Social links">
+          <a href="#" aria-label="Facebook"><i class="ri-facebook-fill"></i></a>
+          <a href="#" aria-label="YouTube"><i class="ri-youtube-fill"></i></a>
+          <a href="index.html" aria-label="Website"><i class="ri-global-line"></i></a>
         </div>
       </div>
       <div class="footer-bottom">
@@ -191,23 +126,50 @@
   </footer>
 
   <script src="../js/app.js"></script>
-  <script src="../js/stall-map.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../js/stall-map.js?v=6"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
+      var toggle = document.getElementById('navToggle');
+      var links = document.getElementById('navLinks');
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggle.innerHTML = open ? '<i class="ri-close-line"></i>' : '<i class="ri-menu-line"></i>';
+        });
+      }
+
       var session = getSession();
       var dashBtn = document.getElementById('openDashboardBtn');
       if (dashBtn && session) {
         dashBtn.href = dashboardFor(session.role);
-        dashBtn.innerHTML = '<i class="ri-dashboard-line"></i> Open Dashboard';
+        dashBtn.innerHTML = 'Open Dashboard <i class="ri-arrow-right-line" aria-hidden="true"></i>';
       }
+      fetch('/api/session').then(function(response){
+        if (response.ok && dashBtn) {
+          dashBtn.href = '/portal';
+          dashBtn.innerHTML = 'Open my account <i class="ri-arrow-right-line" aria-hidden="true"></i>';
+        }
+      }).catch(function(){});
 
-      StallMap.init({
-        containerId:   'stallMapContainer',
+      var mapOptions = {
+        containerId: 'stallMapContainer',
         detailPanelId: 'stallDetailPanel',
-        role:          'public'
-      });
+        role: 'public'
+      };
+      fetch('/api/public/stalls').then(function(response){
+        if (!response.ok) throw new Error('Public stall list unavailable');
+        return response.json();
+      }).then(function(result){
+        StallMap.init(Object.assign({}, mapOptions, {stalls: result.ok && result.data ? result.data : []}));
+        window.marketStallRefresh = window.setInterval(function(){
+          fetch('/api/public/stalls').then(function(response){return response.ok ? response.json() : null;}).then(function(next){
+            if (next && next.ok && next.data) StallMap.updateStalls(next.data);
+          }).catch(function(){});
+        }, 7000);
+      }).catch(function(){ StallMap.init(Object.assign({}, mapOptions, {stalls: []})); });
     });
   </script>
-
 </body>
 </html>

@@ -1,0 +1,598 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1940" height="1326" viewBox="0 0 1940 1326">
+<rect width="100%" height="100%" fill="#f3f6f9"/>
+<text x="970.0" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1f3a5f">Minglanilla Public Market — 3NF Entity Relationship Diagram</text>
+<text x="970.0" y="48" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#456">Crow's foot notation · Third Normal Form</text>
+<g id="relationships">
+<line x1="260.0" y1="492.5" x2="300.0" y2="487.5" stroke="#555" stroke-width="1.2"/>
+<line x1="265.1" y1="484.8" x2="266.8" y2="498.7" stroke="#1a1a1a" stroke-width="1.8"/>
+<circle cx="289.1" cy="488.9" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="280.0" y="486.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">has vendor profile</text>
+<line x1="193.3" y1="596.0" x2="385.9" y2="996.0" stroke="#555" stroke-width="1.2"/>
+<line x1="202.2" y1="598.4" x2="189.6" y2="604.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<circle cx="381.2" cy="986.1" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="289.6" y="792.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">has collector profile</text>
+<line x1="150.0" y1="416.0" x2="150.0" y2="226.0" stroke="#555" stroke-width="1.2"/>
+<line x1="143.0" y1="410.0" x2="157.0" y2="410.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<circle cx="150.0" cy="237.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="150.0" y="317.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">staff papers</text>
+<line x1="150.0" y1="596.0" x2="150.0" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="157.0" y1="602.0" x2="143.0" y2="602.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="150.0" y1="706.0" x2="142.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="150.0" y1="706.0" x2="150.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="150.0" y1="706.0" x2="158.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="150.0" cy="685.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="150.0" y="647.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">receives</text>
+<line x1="150.0" y1="596.0" x2="150.0" y2="996.0" stroke="#555" stroke-width="1.2"/>
+<line x1="157.0" y1="602.0" x2="143.0" y2="602.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="150.0" y1="996.0" x2="142.0" y2="982.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="150.0" y1="996.0" x2="150.0" y2="982.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="150.0" y1="996.0" x2="158.0" y2="982.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="150.0" cy="975.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="150.0" y="792.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">performs</text>
+<line x1="670.0" y1="226.0" x2="670.0" y2="416.0" stroke="#555" stroke-width="1.2"/>
+<line x1="677.0" y1="232.0" x2="663.0" y2="232.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="670.0" y1="416.0" x2="662.0" y2="402.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="670.0" y1="416.0" x2="670.0" y2="402.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="670.0" y1="416.0" x2="678.0" y2="402.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="663.0" y1="400.0" x2="677.0" y2="400.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<text x="670.0" y="317.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">contains</text>
+<line x1="890.6" y1="226.0" x2="740.9" y2="416.0" stroke="#555" stroke-width="1.2"/>
+<line x1="892.4" y1="235.0" x2="881.4" y2="226.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="740.9" y1="416.0" x2="743.3" y2="400.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="740.9" y1="416.0" x2="749.6" y2="405.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="740.9" y1="416.0" x2="755.9" y2="410.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="753.9" cy="399.5" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="815.8" y="317.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">classifies</text>
+<line x1="780.0" y1="489.1" x2="820.0" y2="482.9" stroke="#555" stroke-width="1.2"/>
+<line x1="784.9" y1="481.2" x2="787.0" y2="495.1" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="820.0" y1="482.9" x2="807.4" y2="493.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="820.0" y1="482.9" x2="806.2" y2="485.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="820.0" y1="482.9" x2="804.9" y2="477.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="799.2" cy="486.1" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="800.0" y="482.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">has photos</text>
+<line x1="670.0" y1="596.0" x2="670.0" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="677.0" y1="602.0" x2="663.0" y2="602.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="670.0" y1="706.0" x2="662.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="670.0" y1="706.0" x2="670.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="670.0" y1="706.0" x2="678.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="670.0" cy="685.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="670.0" y="647.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">status log</text>
+<line x1="410.0" y1="532.0" x2="410.0" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="417.0" y1="538.0" x2="403.0" y2="538.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="410.0" y1="706.0" x2="402.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="410.0" y1="706.0" x2="410.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="410.0" y1="706.0" x2="418.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="410.0" cy="685.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="410.0" y="615.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">applies</text>
+<line x1="584.6" y1="596.0" x2="480.2" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="585.5" y1="605.2" x2="575.4" y2="595.5" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="480.2" y1="706.0" x2="484.1" y2="690.3" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="480.2" y1="706.0" x2="489.9" y2="695.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="480.2" y1="706.0" x2="495.7" y2="701.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="494.7" cy="690.8" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="532.4" y="647.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">preferred stall</text>
+<line x1="506.1" y1="532.0" x2="820.0" y2="721.6" stroke="#555" stroke-width="1.2"/>
+<line x1="514.8" y1="529.1" x2="507.6" y2="541.1" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="820.0" y1="721.6" x2="803.9" y2="721.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="820.0" y1="721.6" x2="808.0" y2="714.3" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="820.0" y1="721.6" x2="812.2" y2="707.5" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="802.0" cy="710.7" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="663.0" y="622.8" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">leases</text>
+<line x1="753.0" y1="596.0" x2="854.4" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="762.2" y1="595.7" x2="751.9" y2="605.2" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="854.4" y1="706.0" x2="839.0" y2="701.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="854.4" y1="706.0" x2="844.9" y2="695.7" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="854.4" y1="706.0" x2="850.8" y2="690.3" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="840.2" cy="690.6" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="803.7" y="647.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">leased as</text>
+<line x1="1040.0" y1="784.6" x2="1080.0" y2="783.4" stroke="#555" stroke-width="1.2"/>
+<line x1="1045.8" y1="777.4" x2="1046.2" y2="791.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="783.4" x2="1066.3" y2="791.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="783.4" x2="1066.0" y2="783.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="783.4" x2="1065.8" y2="775.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1059.0" cy="784.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1060.0" y="780.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">renewal</text>
+<line x1="520.0" y1="478.5" x2="1080.0" y2="501.5" stroke="#555" stroke-width="1.2"/>
+<line x1="526.3" y1="471.8" x2="525.7" y2="485.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="501.5" x2="1065.7" y2="508.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="501.5" x2="1066.0" y2="500.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="501.5" x2="1066.3" y2="492.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1059.0" cy="500.6" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="800.0" y="486.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">billed</text>
+<line x1="1005.6" y1="706.0" x2="1107.0" y2="596.0" stroke="#555" stroke-width="1.2"/>
+<line x1="1004.5" y1="696.8" x2="1014.8" y2="706.3" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1107.0" y1="596.0" x2="1103.4" y2="611.7" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1107.0" y1="596.0" x2="1097.5" y2="606.3" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1107.0" y1="596.0" x2="1091.6" y2="600.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1092.8" cy="611.4" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1056.3" y="647.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">covers</text>
+<line x1="780.0" y1="506.0" x2="1080.0" y2="506.0" stroke="#555" stroke-width="1.2"/>
+<line x1="786.0" y1="499.0" x2="786.0" y2="513.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="506.0" x2="1066.0" y2="514.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="506.0" x2="1066.0" y2="506.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="506.0" x2="1066.0" y2="498.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1059.0" cy="506.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="930.0" y="502.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">for stall</text>
+<line x1="1300.0" y1="502.6" x2="1340.0" y2="501.4" stroke="#555" stroke-width="1.2"/>
+<line x1="1305.8" y1="495.4" x2="1306.2" y2="509.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="501.4" x2="1326.3" y2="509.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="501.4" x2="1326.0" y2="501.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="501.4" x2="1325.8" y2="493.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.0" cy="502.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1320.0" y="498.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">paid by</text>
+<line x1="520.0" y1="476.5" x2="1340.0" y2="495.5" stroke="#555" stroke-width="1.2"/>
+<line x1="526.2" y1="469.7" x2="525.8" y2="483.7" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="495.5" x2="1325.8" y2="503.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="495.5" x2="1326.0" y2="495.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="495.5" x2="1326.2" y2="487.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.0" cy="495.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="930.0" y="482.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">makes</text>
+<line x1="504.9" y1="996.0" x2="1340.0" y2="556.0" stroke="#555" stroke-width="1.2"/>
+<line x1="506.9" y1="987.0" x2="513.5" y2="999.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="556.0" x2="1331.3" y2="569.6" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="556.0" x2="1327.6" y2="562.5" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="556.0" x2="1323.9" y2="555.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1321.4" cy="565.8" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="922.4" y="772.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">collects</text>
+<line x1="1040.0" y1="726.7" x2="1340.0" y2="559.3" stroke="#555" stroke-width="1.2"/>
+<line x1="1041.8" y1="717.6" x2="1048.6" y2="729.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="559.3" x2="1331.7" y2="573.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="559.3" x2="1327.8" y2="566.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="559.3" x2="1323.9" y2="559.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1321.7" cy="569.6" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1190.0" y="639.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">against lease</text>
+<line x1="1560.0" y1="487.8" x2="1600.0" y2="484.2" stroke="#555" stroke-width="1.2"/>
+<line x1="1565.3" y1="480.3" x2="1566.6" y2="494.3" stroke="#1a1a1a" stroke-width="1.8"/>
+<circle cx="1589.0" cy="485.2" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1580.0" y="482.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">issues</text>
+<line x1="1450.0" y1="580.0" x2="1450.0" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="1457.0" y1="586.0" x2="1443.0" y2="586.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<circle cx="1450.0" cy="695.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1450.0" y="639.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">creates credit</text>
+<line x1="520.0" y1="506.4" x2="1340.0" y2="747.6" stroke="#555" stroke-width="1.2"/>
+<line x1="527.7" y1="501.3" x2="523.8" y2="514.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="747.6" x2="1324.3" y2="751.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="747.6" x2="1326.6" y2="743.7" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="747.6" x2="1328.8" y2="736.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.9" cy="741.7" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="930.0" y="623.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">holds</text>
+<line x1="1040.0" y1="786.3" x2="1340.0" y2="781.7" stroke="#555" stroke-width="1.2"/>
+<line x1="1045.9" y1="779.2" x2="1046.1" y2="793.2" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="781.7" x2="1326.1" y2="789.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="781.7" x2="1326.0" y2="781.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="781.7" x2="1325.9" y2="773.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.0" cy="782.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1190.0" y="780.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">applies to</text>
+<line x1="520.0" y1="437.6" x2="1080.0" y2="252.4" stroke="#555" stroke-width="1.2"/>
+<line x1="523.5" y1="429.1" x2="527.9" y2="442.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="252.4" x2="1069.2" y2="264.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="252.4" x2="1066.7" y2="256.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="252.4" x2="1064.2" y2="249.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1060.1" cy="259.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="800.0" y="341.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">utility billed</text>
+<line x1="780.0" y1="444.7" x2="1080.0" y2="277.3" stroke="#555" stroke-width="1.2"/>
+<line x1="781.8" y1="435.6" x2="788.6" y2="447.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="277.3" x2="1071.7" y2="291.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="277.3" x2="1067.8" y2="284.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="277.3" x2="1063.9" y2="277.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1061.7" cy="287.6" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="930.0" y="357.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">metered at</text>
+<line x1="260.0" y1="479.4" x2="1340.0" y2="218.6" stroke="#555" stroke-width="1.2"/>
+<line x1="264.2" y1="471.2" x2="267.5" y2="484.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="218.6" x2="1328.3" y2="229.6" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="218.6" x2="1326.4" y2="221.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="218.6" x2="1324.5" y2="214.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.6" cy="223.5" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="800.0" y="345.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">sets rate</text>
+<line x1="1710.0" y1="226.0" x2="1710.0" y2="706.0" stroke="#555" stroke-width="1.2"/>
+<line x1="1717.0" y1="232.0" x2="1703.0" y2="232.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1710.0" y1="706.0" x2="1702.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1710.0" y1="706.0" x2="1710.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1710.0" y1="706.0" x2="1718.0" y2="692.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1710.0" cy="685.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1710.0" y="462.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">defines</text>
+<line x1="520.0" y1="500.6" x2="1600.0" y2="761.4" stroke="#555" stroke-width="1.2"/>
+<line x1="527.5" y1="495.2" x2="524.2" y2="508.8" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1600.0" y1="761.4" x2="1584.5" y2="765.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1600.0" y1="761.4" x2="1586.4" y2="758.1" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1600.0" y1="761.4" x2="1588.3" y2="750.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1579.6" cy="756.5" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1060.0" y="627.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">cited</text>
+<line x1="780.0" y1="535.8" x2="1600.0" y2="758.2" stroke="#555" stroke-width="1.2"/>
+<line x1="787.6" y1="530.6" x2="784.0" y2="544.2" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1600.0" y1="758.2" x2="1584.4" y2="762.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1600.0" y1="758.2" x2="1586.5" y2="754.5" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1600.0" y1="758.2" x2="1588.6" y2="746.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1579.7" cy="752.7" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1190.0" y="643.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">at stall</text>
+<line x1="410.0" y1="416.0" x2="410.0" y2="242.0" stroke="#555" stroke-width="1.2"/>
+<line x1="403.0" y1="410.0" x2="417.0" y2="410.0" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="410.0" y1="242.0" x2="418.0" y2="256.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="410.0" y1="242.0" x2="410.0" y2="256.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="410.0" y1="242.0" x2="402.0" y2="256.0" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="410.0" cy="263.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="410.0" y="325.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">submits ID</text>
+<line x1="461.3" y1="532.0" x2="871.6" y2="996.0" stroke="#555" stroke-width="1.2"/>
+<line x1="470.5" y1="531.9" x2="460.0" y2="541.1" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="871.6" y1="996.0" x2="856.4" y2="990.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="871.6" y1="996.0" x2="862.4" y2="985.5" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="871.6" y1="996.0" x2="868.4" y2="980.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="857.7" cy="980.3" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="666.5" y="760.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">reports issue</text>
+<line x1="712.1" y1="596.0" x2="899.1" y2="996.0" stroke="#555" stroke-width="1.2"/>
+<line x1="721.0" y1="598.5" x2="708.3" y2="604.4" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="899.1" y1="996.0" x2="886.0" y2="986.7" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="899.1" y1="996.0" x2="893.2" y2="983.3" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="899.1" y1="996.0" x2="900.5" y2="979.9" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="890.2" cy="977.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="805.6" y="792.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">about stall</text>
+<line x1="260.0" y1="566.5" x2="1080.0" y2="1017.5" stroke="#555" stroke-width="1.2"/>
+<line x1="268.6" y1="563.3" x2="261.9" y2="575.5" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1080.0" y1="1017.5" x2="1063.9" y2="1017.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="1017.5" x2="1067.7" y2="1010.8" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1080.0" y1="1017.5" x2="1071.6" y2="1003.7" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1061.6" cy="1007.4" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="670.0" y="788.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">reports</text>
+<line x1="1300.0" y1="1067.8" x2="1340.0" y2="1064.2" stroke="#555" stroke-width="1.2"/>
+<line x1="1305.3" y1="1060.3" x2="1306.6" y2="1074.3" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="1340.0" y1="1064.2" x2="1326.8" y2="1073.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="1064.2" x2="1326.1" y2="1065.4" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="1340.0" y1="1064.2" x2="1325.3" y2="1057.5" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="1319.1" cy="1066.1" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1320.0" y="1062.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">produces notice</text>
+<line x1="520.0" y1="1049.4" x2="560.0" y2="1050.6" stroke="#555" stroke-width="1.2"/>
+<line x1="526.2" y1="1042.6" x2="525.8" y2="1056.6" stroke="#1a1a1a" stroke-width="1.8"/>
+<line x1="560.0" y1="1050.6" x2="545.8" y2="1058.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="560.0" y1="1050.6" x2="546.0" y2="1050.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<line x1="560.0" y1="1050.6" x2="546.3" y2="1042.2" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="539.0" cy="1050.0" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="540.0" y="1046.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#444">submits daily</text>
+</g>
+<g id="entities">
+<g id="ent-STAFF_ACCOUNT_DOCUMENTS">
+<rect x="40" y="126" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="40" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="40" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="150.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STAFF_ACCOUNT_DOCUMENTS</text>
+<text x="50" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK user_id (PK)</text>
+<text x="50" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">valid_id_path</text>
+<text x="50" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">papers_path</text>
+<text x="50" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK submitted_by</text>
+</g>
+<g id="ent-VENDOR_ID_SUBMISSIONS">
+<rect x="300" y="126" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="300" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="300" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="410.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VENDOR_ID_SUBMISSIONS</text>
+<text x="310" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="310" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="310" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK user_id</text>
+<text x="310" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="310" y="230" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK reviewed_by</text>
+</g>
+<g id="ent-SECTIONS">
+<rect x="560" y="126" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="560" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="560" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="670.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">SECTIONS</text>
+<text x="570" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="570" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">name</text>
+<text x="570" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">code</text>
+<text x="570" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">sort_order</text>
+</g>
+<g id="ent-BUSINESS_CATEGORIES">
+<rect x="820" y="126" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="820" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="820" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="930.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">BUSINESS_CATEGORIES</text>
+<text x="830" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="830" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">name</text>
+<text x="830" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">is_active</text>
+<text x="830" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">sort_order</text>
+</g>
+<g id="ent-UTILITY_BILLS">
+<rect x="1080" y="126" width="220" height="180" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1080" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1080" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="1190.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">UTILITY_BILLS</text>
+<text x="1090" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1090" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">utility_type</text>
+<text x="1090" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="1090" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="1090" y="230" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">period</text>
+<text x="1090" y="246" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">prev_reading</text>
+<text x="1090" y="262" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">curr_reading</text>
+<text x="1090" y="278" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">rate</text>
+<text x="1090" y="294" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-UTILITY_RATES">
+<rect x="1340" y="126" width="220" height="132" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1340" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1340" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="1450.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">UTILITY_RATES</text>
+<text x="1350" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1350" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">utility_type</text>
+<text x="1350" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">rate</text>
+<text x="1350" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">unit</text>
+<text x="1350" y="230" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">effective_date</text>
+<text x="1350" y="246" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK set_by</text>
+</g>
+<g id="ent-VIOLATION_TYPES">
+<rect x="1600" y="126" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1600" y="126" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1600" y="150" width="220" height="4" fill="#1f3a5f"/>
+<text x="1710.0" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VIOLATION_TYPES</text>
+<text x="1610" y="166" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1610" y="182" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">name</text>
+<text x="1610" y="198" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">default_fine</text>
+<text x="1610" y="214" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">severity</text>
+</g>
+<g id="ent-USERS">
+<rect x="40" y="416" width="220" height="180" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="40" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="40" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="150.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">USERS</text>
+<text x="50" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="50" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">name</text>
+<text x="50" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">username</text>
+<text x="50" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">email</text>
+<text x="50" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">password</text>
+<text x="50" y="536" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">role</text>
+<text x="50" y="552" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">contact</text>
+<text x="50" y="568" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">address</text>
+<text x="50" y="584" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-VENDORS">
+<rect x="300" y="416" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="300" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="300" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="410.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VENDORS</text>
+<text x="310" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="310" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK user_id (UQ)</text>
+<text x="310" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">shop_type</text>
+<text x="310" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">id_status</text>
+<text x="310" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-STALLS">
+<rect x="560" y="416" width="220" height="180" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="560" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="560" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="670.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STALLS</text>
+<text x="570" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="570" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">number</text>
+<text x="570" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK section_id</text>
+<text x="570" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK category_id</text>
+<text x="570" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">length</text>
+<text x="570" y="536" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">width</text>
+<text x="570" y="552" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">rate</text>
+<text x="570" y="568" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="570" y="584" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">map_x / map_y</text>
+</g>
+<g id="ent-STALL_PHOTOS">
+<rect x="820" y="416" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="820" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="820" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="930.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STALL_PHOTOS</text>
+<text x="830" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="830" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="830" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">file_path</text>
+<text x="830" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK uploaded_by</text>
+</g>
+<g id="ent-BILLS">
+<rect x="1080" y="416" width="220" height="180" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1080" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1080" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="1190.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">BILLS</text>
+<text x="1090" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1090" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="1090" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="1090" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK lease_id</text>
+<text x="1090" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">bill_type</text>
+<text x="1090" y="536" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">period</text>
+<text x="1090" y="552" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">due_date</text>
+<text x="1090" y="568" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">amount</text>
+<text x="1090" y="584" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-PAYMENTS">
+<rect x="1340" y="416" width="220" height="164" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1340" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1340" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="1450.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">PAYMENTS</text>
+<text x="1350" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1350" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK bill_id</text>
+<text x="1350" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="1350" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK collector_id</text>
+<text x="1350" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK lease_id</text>
+<text x="1350" y="536" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">amount</text>
+<text x="1350" y="552" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">method</text>
+<text x="1350" y="568" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-RECEIPTS">
+<rect x="1600" y="416" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1600" y="416" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1600" y="440" width="220" height="4" fill="#1f3a5f"/>
+<text x="1710.0" y="435" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">RECEIPTS</text>
+<text x="1610" y="456" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1610" y="472" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK payment_id (UQ)</text>
+<text x="1610" y="488" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">receipt_no</text>
+<text x="1610" y="504" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">issued_on</text>
+<text x="1610" y="520" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">voided</text>
+</g>
+<g id="ent-NOTIFICATIONS">
+<rect x="40" y="706" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="40" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="40" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="150.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">NOTIFICATIONS</text>
+<text x="50" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="50" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK user_id</text>
+<text x="50" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">type</text>
+<text x="50" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">message</text>
+<text x="50" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">is_read</text>
+</g>
+<g id="ent-STALL_APPLICATIONS">
+<rect x="300" y="706" width="220" height="148" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="300" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="300" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="410.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STALL_APPLICATIONS</text>
+<text x="310" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="310" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="310" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK preferred_stall_id</text>
+<text x="310" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">business_name</text>
+<text x="310" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">shop_type</text>
+<text x="310" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="310" y="842" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK reviewed_by</text>
+</g>
+<g id="ent-STALL_STATUS_HISTORY">
+<rect x="560" y="706" width="220" height="132" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="560" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="560" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="670.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">STALL_STATUS_HISTORY</text>
+<text x="570" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="570" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="570" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">old_status</text>
+<text x="570" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">new_status</text>
+<text x="570" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="570" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK changed_by</text>
+</g>
+<g id="ent-LEASE_CONTRACTS">
+<rect x="820" y="706" width="220" height="164" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="820" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="820" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="930.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">LEASE_CONTRACTS</text>
+<text x="830" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="830" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="830" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="830" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">start_date</text>
+<text x="830" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">end_date</text>
+<text x="830" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">monthly_rate</text>
+<text x="830" y="842" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="830" y="858" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK created_by</text>
+</g>
+<g id="ent-LEASE_RENEWAL_REQUESTS">
+<rect x="1080" y="706" width="220" height="148" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1080" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1080" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="1190.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">LEASE_RENEWAL_REQUESTS</text>
+<text x="1090" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1090" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK lease_id</text>
+<text x="1090" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">start_date</text>
+<text x="1090" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">end_date</text>
+<text x="1090" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">monthly_rate</text>
+<text x="1090" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="1090" y="842" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK reviewed_by</text>
+</g>
+<g id="ent-VENDOR_ADVANCE_CREDITS">
+<rect x="1340" y="706" width="220" height="148" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1340" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1340" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="1450.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VENDOR_ADVANCE_CREDITS</text>
+<text x="1350" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1350" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK payment_id (UQ)</text>
+<text x="1350" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="1350" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK lease_id</text>
+<text x="1350" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">through_period</text>
+<text x="1350" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">amount</text>
+<text x="1350" y="842" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">remaining</text>
+</g>
+<g id="ent-VIOLATIONS">
+<rect x="1600" y="706" width="220" height="164" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1600" y="706" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1600" y="730" width="220" height="4" fill="#1f3a5f"/>
+<text x="1710.0" y="725" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VIOLATIONS</text>
+<text x="1610" y="746" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1610" y="762" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="1610" y="778" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="1610" y="794" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK violation_type_id</text>
+<text x="1610" y="810" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">description</text>
+<text x="1610" y="826" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">fine</text>
+<text x="1610" y="842" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+<text x="1610" y="858" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK recorded_by</text>
+</g>
+<g id="ent-AUDIT_LOGS">
+<rect x="40" y="996" width="220" height="132" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="40" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="40" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="150.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">AUDIT_LOGS</text>
+<text x="50" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="50" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK user_id</text>
+<text x="50" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">action</text>
+<text x="50" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">entity</text>
+<text x="50" y="1100" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">entity_id</text>
+<text x="50" y="1116" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">timestamp</text>
+</g>
+<g id="ent-COLLECTORS">
+<rect x="300" y="996" width="220" height="100" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="300" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="300" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="410.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">COLLECTORS</text>
+<text x="310" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="310" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK user_id (UQ)</text>
+<text x="310" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">position</text>
+<text x="310" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-DAILY_COLLECTION_REPORTS">
+<rect x="560" y="996" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="560" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="560" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="670.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">DAILY_COLLECTION_REPORTS</text>
+<text x="570" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="570" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">report_date</text>
+<text x="570" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK collector_id</text>
+<text x="570" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">notes</text>
+<text x="570" y="1100" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-VENDOR_REPORTS">
+<rect x="820" y="996" width="220" height="132" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="820" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="820" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="930.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">VENDOR_REPORTS</text>
+<text x="830" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="830" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK vendor_id</text>
+<text x="830" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="830" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">title</text>
+<text x="830" y="1100" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">category</text>
+<text x="830" y="1116" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-MARKET_ISSUE_REPORTS">
+<rect x="1080" y="996" width="220" height="164" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1080" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1080" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="1190.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">MARKET_ISSUE_REPORTS</text>
+<text x="1090" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1090" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK reporter_user_id</text>
+<text x="1090" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK reporter_vendor_id</text>
+<text x="1090" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK target_user_id</text>
+<text x="1090" y="1100" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK target_vendor_id</text>
+<text x="1090" y="1116" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK stall_id</text>
+<text x="1090" y="1132" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">title</text>
+<text x="1090" y="1148" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">status</text>
+</g>
+<g id="ent-MARKET_ISSUE_NOTICES">
+<rect x="1340" y="996" width="220" height="116" rx="4" ry="4" fill="#fffef8" stroke="#1f3a5f" stroke-width="1.8"/>
+<rect x="1340" y="996" width="220" height="28" rx="4" ry="4" fill="#1f3a5f"/>
+<rect x="1340" y="1020" width="220" height="4" fill="#1f3a5f"/>
+<text x="1450.0" y="1015" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">MARKET_ISSUE_NOTICES</text>
+<text x="1350" y="1036" font-family="Consolas, Menlo, monospace" font-size="11" font-weight="700" text-decoration="underline">PK id</text>
+<text x="1350" y="1052" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK report_id</text>
+<text x="1350" y="1068" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK target_user_id</text>
+<text x="1350" y="1084" font-family="Consolas, Menlo, monospace" font-size="11" fill="#222">description</text>
+<text x="1350" y="1100" font-family="Consolas, Menlo, monospace" font-size="11" fill="#0b5cab">FK issued_by</text>
+</g>
+</g>
+
+<g id="legend">
+  <rect x="40" y="1186" width="320" height="118" rx="6" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.4"/>
+  <text x="52" y="1206" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f3a5f">Crow's foot legend</text>
+  <line x1="60" y1="1228" x2="110" y2="1228" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="110" y1="1228" x2="98" y2="1220" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="110" y1="1228" x2="98" y2="1228" stroke="#1a1a1a" stroke-width="1.4"/>
+  <line x1="110" y1="1228" x2="98" y2="1236" stroke="#1a1a1a" stroke-width="1.4"/>
+  <text x="122" y="1232" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222">many (*)</text>
+  <line x1="200" y1="1220" x2="200" y2="1236" stroke="#1a1a1a" stroke-width="1.8"/>
+  <text x="212" y="1232" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222">one (1) — bar</text>
+  <circle cx="70" cy="1258" r="4.5" fill="white" stroke="#1a1a1a" stroke-width="1.6"/>
+  <text x="82" y="1262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222">optional (0)</text>
+  <text x="52" y="1286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222">PK = primary key · FK = foreign key · UQ = unique</text>
+</g>
+
+</svg>

@@ -1,0 +1,82 @@
+/* ================================================
+   base.css — Minglanilla Civic Navy + Pink
+   Authority: DESIGN.md + pinned landing mockup
+   ================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary-navy: #16355C;
+  --primary-navy-dark: #0E2440;
+  --primary-navy-light: #234B7E;
+  --accent-pink: #EC407A;
+  --accent-pink-hover: #D81B60;
+  --accent-pink-soft: #FCE4EC;
+  --accent-pink-border: #F8BBD0;
+  --page-bg: #F4F7FA;
+  --card-bg: #FFFFFF;
+  --text-primary: #16355C;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --stall-available: #10B981;
+  --stall-occupied: #16355C;
+  --stall-delinquent: #EC407A;
+  --stall-maintenance: #94A3B8;
+  --stall-reserved: #F59E0B;
+  --green: var(--accent-pink);
+  --green-dark: var(--accent-pink-hover);
+  --green-mid: var(--accent-pink-hover);
+  --green-light: var(--accent-pink-soft);
+  --green-soft: var(--accent-pink-border);
+  --navy: var(--primary-navy);
+  --navy-mid: var(--primary-navy-light);
+  --blue-soft: #D6E8F4;
+  --amber-soft: #FEF3C7;
+  --red-soft: #FEE2E2;
+  --surface: var(--page-bg);
+  --border: #E2E8F0;
+  --border-soft: #F1F5F9;
+  --text-main: var(--text-primary);
+  --text-light: #94A3B8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 1px 3px rgba(22, 53, 92, 0.06);
+  --shadow-md: 0 10px 25px -5px rgba(22, 53, 92, 0.10);
+  --shadow-lg: 0 8px 30px rgba(14, 36, 64, 0.14);
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --nav-h: 72px;
+  --container: 1280px;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --civic-navy: var(--primary-navy);
+  --civic-navy-deep: var(--primary-navy-dark);
+  --brass: var(--accent-pink);
+  --brass-deep: var(--accent-pink-hover);
+  --market-green: var(--accent-pink);
+  --market-green-mid: var(--accent-pink-hover);
+  --market-green-soft: var(--accent-pink-soft);
+  --plaza-sky: var(--page-bg);
+  --plaza-paper: var(--page-bg);
+  --font-display: var(--font-sans);
+  --radius-banner: var(--radius-pill);
+}
+
+::selection { background: rgba(236, 64, 122, 0.22); color: var(--primary-navy-dark); }
+:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--text-main);
+  background: var(--surface);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+.nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }

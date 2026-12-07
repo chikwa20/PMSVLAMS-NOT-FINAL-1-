@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+backend/publicmarket.db
+backend/publicmarket.db-shm
+backend/publicmarket.db-wal
+backend/uploads/*
+!backend/uploads/.gitkeep

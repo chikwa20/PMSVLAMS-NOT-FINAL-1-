@@ -1,66 +1,107 @@
 /* ================================================
-   base.css — Universal reset, CSS variables, and
-   body defaults shared by every page in the system.
+   base.css — Minglanilla Civic Navy + Pink
+   Authority: DESIGN.md + pinned landing mockup
    ================================================ */
 
+@import url('https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css');
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --green:       #16a34a;
-  --green-dark:  #14532d;
-  --green-mid:   #166534;
-  --green-light: #dcfce7;
-  --green-soft:  #bbf7d0;
-  --navy:        #0f1f3d;
-  --navy-mid:    #1e3a5f;
-  --blue-soft:   #dbeafe;
-  --amber-soft:  #fef3c7;
-  --red-soft:    #fee2e2;
-  --surface:     #f8fafc;
-  --card-bg:     #ffffff;
-  --border:      #e2e8f0;
-  --border-soft: #f1f5f9;
-  --text-main:   #0f172a;
-  --text-muted:  #64748b;
-  --text-light:  #94a3b8;
-  --radius:      10px;
-  --radius-sm:   6px;
-  --shadow-sm:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-  --shadow-md:   0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
-  --shadow-lg:   0 10px 30px rgba(0,0,0,.12);
-  --sidebar-w:   230px;
-  --topbar-h:    62px;
+  /* DESIGN.md foundations: semantic values are deliberately centralized here. */
+  --color-ink: #0d0c22;
+  --color-ink-soft: #302b3d;
+  --color-muted: #524b63;
+  --color-canvas: #f7f6f9;
+  --color-surface: #ffffff;
+  --color-raised: #ecebf0;
+  --color-border: #d9d7e0;
+  --color-accent: #6152a3;
+  --color-accent-hover: #4c3e89;
+  --color-accent-soft: #eeebf8;
+  --color-danger: #b42318;
+  --primary-navy: var(--color-ink);
+  --primary-navy-dark: #171526;
+  --primary-navy-light: var(--color-ink-soft);
+  --accent-pink: var(--color-accent);
+  --accent-pink-hover: var(--color-accent-hover);
+  --accent-pink-soft: var(--color-accent-soft);
+  --accent-pink-border: #c9c2e1;
+  --page-bg: var(--color-canvas);
+  --card-bg: var(--color-surface);
+  --text-primary: var(--color-ink);
+  --text-secondary: #393546;
+  --text-muted: var(--color-muted);
+  --success: #16794b;
+  --warning: #8a5a00;
+  --danger: var(--color-danger);
+  --stall-available: #10B981;
+  --stall-occupied: #16355C;
+  --stall-delinquent: #EC407A;
+  --stall-maintenance: #94A3B8;
+  --stall-reserved: #F59E0B;
+  --green: var(--color-accent);
+  --green-dark: var(--color-accent-hover);
+  --green-mid: var(--color-accent-hover);
+  --green-light: var(--accent-pink-soft);
+  --green-soft: var(--accent-pink-border);
+  --navy: var(--primary-navy);
+  --navy-mid: var(--primary-navy-light);
+  --blue-soft: #D6E8F4;
+  --amber-soft: #FEF3C7;
+  --red-soft: #FEE2E2;
+  --surface: var(--color-canvas);
+  --border: var(--color-border);
+  --border-soft: #e9e7ed;
+  --text-main: var(--text-primary);
+  --text-light: #94A3B8;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 2px 2px rgba(13, 12, 34, 0.04);
+  --shadow-md: 0 8px 24px rgba(13, 12, 34, 0.08);
+  --shadow-lg: 0 16px 40px rgba(13, 12, 34, 0.16);
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --nav-h: 72px;
+  --container: 1280px;
+  --font-sans: 'Mona Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: var(--font-sans);
+  --control-height: 40px;
+  --control-radius: 999px;
+  --control-padding-inline: 16px;
+  --control-font-size: 13px;
+  --control-gap: 12px;
+  --control-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23524b63' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
+  --civic-navy: var(--primary-navy);
+  --civic-navy-deep: var(--primary-navy-dark);
+  --brass: var(--accent-pink);
+  --brass-deep: var(--accent-pink-hover);
+  --market-green: var(--accent-pink);
+  --market-green-mid: var(--accent-pink-hover);
+  --market-green-soft: var(--accent-pink-soft);
+  --plaza-sky: var(--page-bg);
+  --plaza-paper: var(--page-bg);
+  --font-display: var(--font-sans);
+  --radius-banner: var(--radius-pill);
 }
 
+::selection { background: var(--accent-pink-soft); color: var(--text-primary); }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   color: var(--text-main);
   background: var(--surface);
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
-
-/* Remix Icon base sizing */
-.ri-1x  { font-size: 1rem; }
-.ri-lg  { font-size: 1.25rem; }
-.ri-xl  { font-size: 1.5rem; }
-.ri-2x  { font-size: 2rem; }
-
-.nav-icon {
-  font-size: 16px;
-  width: 22px;
-  text-align: center;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 a { text-decoration: none; color: inherit; }
+button, input, select, textarea { font: inherit; }
+button { border-radius: 999px; cursor: pointer; }
+button:not([class]) { min-height: var(--control-height); padding: 8px var(--control-padding-inline); color: var(--color-ink); background: var(--color-raised); border: 1px solid var(--color-border); border-radius: var(--control-radius); font-size: var(--control-font-size); font-weight: 650; line-height: 1.2; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+button:not([class]):hover { background: #e3e1e9; }
+button:not(:disabled), [role="button"] { touch-action: manipulation; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; opacity: .58; }
+.nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
