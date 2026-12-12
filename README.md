@@ -33,7 +33,7 @@ These are seeded demonstration credentials. Create new vendor/applicant accounts
 ## Role boundaries
 
 - Administrator: user accounts, all operational records, reports, audit trail, and vendor terms.
-- Leasing Officer: stall inventory, applications, vendor records, leases, rental bills, and vendor terms.
+- Leasing Officer: stall inventory, applications, vendor and collector accounts, leases, rental bills, and vendor terms.
 - Cashier / Collection Officer: rental bills, payment recording, receipts, and collection reports.
 - Vendor / Applicant: own profile-linked applications, available stalls, lease, rent bills, and payment history.
 

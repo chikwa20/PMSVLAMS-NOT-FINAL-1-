@@ -5,8 +5,8 @@
   const state = { user: null, view: 'dashboard', selectedStall: null, resubmitId: null, retryBillId: null, vendorSearchQuery: '', stalls: [], categories: [], vendors: [], applications: [], leases: [], bills: [], payments: [], reports: null, users: [], audit: [], notifications: [], archivedNotifications: [] };
   let stallRefreshTimer = null;
   const menus = {
-    supervisor: [['dashboard','Overview'],['vendor-search','Vendor search'],['applications','Applications'],['users','People and accounts'],['vendor-reports','Vendor wall'],['stalls','Stall inventory'],['leases','Leases'],['billing','Rent and payments'],['reports','Reports'],['audit','Audit trail'],['notifications','Notifications']],
-    staff: [['dashboard','Overview'],['vendor-search','Vendor search'],['applications','Applications'],['vendors','People and collectors'],['vendor-reports','Vendor wall'],['stalls','Stall inventory'],['leases','Leases'],['billing','Rent and payments'],['reports','Reports'],['notifications','Notifications']],
+    supervisor: [['dashboard','Overview'],['applications','Applications'],['users','People and accounts'],['vendor-search','Vendor search'],['vendor-reports','Vendor wall'],['stalls','Stall inventory'],['leases','Leases'],['billing','Rent and payments'],['reports','Reports'],['audit','Audit trail'],['notifications','Notifications']],
+    staff: [['dashboard','Overview'],['applications','Applications'],['users','People and accounts'],['vendor-search','Vendor search'],['vendor-reports','Vendor wall'],['stalls','Stall inventory'],['leases','Leases'],['billing','Rent and payments'],['reports','Reports'],['notifications','Notifications']],
     collector: [['dashboard','Overview'],['vendor-search','Vendor search'],['billing','Collect rent'],['payments','Payment history'],['vendor-reports','Report an issue'],['reports','Collection reports'],['notifications','Notifications']],
     vendor: [['dashboard','My account'],['stalls','Browse stalls'],['applications','My applications'],['leases','My lease'],['billing','My bills'],['payments','Payment history'],['vendor-reports','Report an issue'],['notifications','Notifications']]
   };
@@ -63,7 +63,10 @@
       else if (view === 'billing') { if(state.user.role==='collector') await renderCollector(); else await renderBilling(); }
       else if (view === 'payments') await renderPayments();
       else if (view === 'reports') await renderReports();
-      else if (view === 'users' || view === 'archived-users') await renderUsers();
+      else if (view === 'users' || view === 'archived-users') {
+        if (state.user.role === 'staff') await renderVendors();
+        else await renderUsers();
+      }
       else if (view === 'audit') await renderAudit();
       else if (view === 'notifications') await renderNotifications();
     } catch (error) { main.innerHTML = `<div class="empty-state">${esc(error.message)}</div>`; }
@@ -84,7 +87,7 @@
       if (state.user.role === 'collector') cards.push(stat('Collected today',peso(data.collectionsToday),'Confirmed rental payments'),stat('Payments pending',data.pendingPayments || 0,'Awaiting review'));
       html += `<div class="portal-cards">${cards.join('')}</div>`;
       const canEditRentalTerms=['supervisor','staff'].includes(state.user.role);
-      html += `<section class="portal-section"><div class="portal-section-title"><h2>Quick actions</h2></div><div class="portal-actions">${(menus[state.user.role] || []).filter(([v])=>['applications','stalls','billing','reports'].includes(v)).map(([v,t])=>`<button class="portal-button" data-view="${v}">${esc(t)}</button>`).join('')}${canEditRentalTerms?'<button class="portal-button" type="button" data-action="edit-rental-terms">Edit vendor terms</button>':''}</div></section>`;
+      html += `<section class="portal-section"><div class="portal-section-title"><h2>Quick actions</h2></div><div class="portal-actions">${(menus[state.user.role] || []).filter(([v])=>['applications','users','stalls','billing','reports'].includes(v)).map(([v,t])=>`<button class="portal-button" data-view="${v}">${esc(t)}</button>`).join('')}${canEditRentalTerms?'<button class="portal-button" type="button" data-action="edit-rental-terms">Edit vendor terms</button>':''}</div></section>`;
     }
     main.innerHTML = html;
   }
@@ -337,7 +340,7 @@
       const collectorRows=collectors.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${esc(u.contact||'—')}</td><td>${statusPill(u.status)}</td><td><button class="portal-button" data-action="view-account" data-id="${esc(u.id)}">View</button></td></tr>`).join('');
     const isLeasing=state.user.role==='staff';
     const createDialog=isLeasing?`<div class="portal-review-overlay" id="createCollectorDialog" hidden><article class="portal-card"><div class="portal-section-title"><h2>Create collector account</h2><button class="portal-button" type="button" data-action="cancel-review">Close</button></div><form id="userForm" class="portal-form" enctype="multipart/form-data"><input type="hidden" name="role" value="collector"/><label>Full name<input name="name" required /></label><label>Username<input name="username" minlength="3" maxlength="40" required autocomplete="username" /></label><label>Temporary password<div class="password-field"><input id="collectorPassword" name="password" type="password" minlength="8" required /><button type="button" class="password-toggle" data-action="password-preview" data-target="collectorPassword" aria-label="Show password" aria-pressed="false"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label><label>Confirm password<div class="password-field"><input id="collectorConfirmPassword" name="confirmPassword" type="password" minlength="8" required /><button type="button" class="password-toggle" data-action="password-preview" data-target="collectorConfirmPassword" aria-label="Show password" aria-pressed="false"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label><label>Contact<input name="contact" type="tel" inputmode="numeric" pattern="[0-9]{7,15}" required /></label><label>Email<input name="email" type="email" required /></label><label class="full">Address<input name="address" required /></label><label>Valid ID photo<input name="validId" type="file" accept="image/*" required /></label><label>Employment papers (PDF)<input name="papers" type="file" accept=".pdf,application/pdf" required /></label><button class="btn-primary">Create collector</button></form></article></div>`:'';
-    main.innerHTML=heading('People and collectors','View vendors and collector accounts together. Open a person to review the account and history.')+(isLeasing?'<div class="portal-actions"><button class="portal-button primary" data-action="create-collector">Create collector account</button></div>':'')+`<section class="portal-section"><div class="portal-section-title"><h2>Vendors</h2></div>${table(['Vendor','Business type','Contact','Stall','Status','Manage'],vendorRows,'No vendors registered.')}</section><section class="portal-section"><div class="portal-section-title"><h2>Collectors</h2></div>${table(['Name','Username','Contact','Status','Documents / Action'],collectorRows,'No collector accounts.')}</section>${createDialog}`;
+    main.innerHTML=heading(isLeasing?'People and accounts':'People and collectors',isLeasing?'View vendor and collector accounts or create a collector account. Open a person to review their details and history.':'View vendors and collector accounts together. Open a person to review the account and history.')+(isLeasing?'<div class="portal-actions"><button class="portal-button primary" data-action="create-collector">Create collector account</button></div>':'')+`<section class="portal-section"><div class="portal-section-title"><h2>Vendors</h2></div>${table(['Vendor','Business type','Contact','Stall','Status','Manage'],vendorRows,'No vendors registered.')}</section><section class="portal-section"><div class="portal-section-title"><h2>Collectors</h2></div>${table(['Name','Username','Contact','Status','Documents / Action'],collectorRows,'No collector accounts.')}</section>${createDialog}`;
   }
 
   function vendorTraceSection(title, headers, rows, empty) {
@@ -623,7 +626,7 @@
     const type=String(n.type||'').toLowerCase();
     const role=state.user?.role;
     const hasView=key=>(menus[role]||[]).some(([k])=>k===key);
-    if(type==='user_registered')return role==='supervisor'?'users':'vendors';
+    if(type==='user_registered')return ['supervisor','staff'].includes(role)?'users':'vendors';
     if(type==='payment_confirmation_needed'||type.startsWith('advance_payment_request'))return 'billing';
     if(type.startsWith('admin_notice_')){const page=type.slice('admin_notice_'.length);return hasView(page)?page:'dashboard';}
     if(type.includes('application'))return 'applications';
@@ -631,7 +634,7 @@
     if(type.includes('bill'))return 'billing';
     if(type.includes('payment')||type.includes('receipt'))return hasView('payments')?'payments':'billing';
     if(type.includes('report')||type.includes('notice'))return 'vendor-reports';
-    if(type.includes('user')||type.includes('staff'))return role==='supervisor'?'users':'dashboard';
+    if(type.includes('user')||type.includes('staff'))return ['supervisor','staff'].includes(role)?'users':'dashboard';
     return 'dashboard';
   }
 

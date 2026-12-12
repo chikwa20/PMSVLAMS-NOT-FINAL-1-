@@ -33,6 +33,12 @@ class UserStatusTests(unittest.TestCase):
              "vendor", "09171234568", "Address", "Active"),
         )
         conn.execute(
+            "INSERT INTO users(id,name,username,email,password,role,contact,address,status,is_archived) "
+            "VALUES(?,?,?,?,?,?,?,?,?,0)",
+            ("U-STAFF", "Leasing Officer", "leasing1", "l@test.com", generate_password_hash("leasing12345"),
+             "staff", "09171234569", "Address", "Active"),
+        )
+        conn.execute(
             "INSERT INTO vendors(id,shop_type,status,user_id,id_status,updated_by) "
             "VALUES(?,?,?,?,?,?)",
             ("V-1", "General", "Active", "U-VENDOR", "None", "U-ADMIN"),
@@ -69,6 +75,19 @@ class UserStatusTests(unittest.TestCase):
             )
         self.assertEqual(blocked.status_code, 403)
         self.assertIn("suspended", blocked.get_json()["error"].lower())
+
+    def test_admin_and_leasing_officer_can_open_applications_and_people_lists(self):
+        for user_id in ("U-ADMIN", "U-STAFF"):
+            with self.client.session_transaction() as session:
+                session["user_id"] = user_id
+            with patch.object(core, "get_db", side_effect=self.connect):
+                applications = self.client.get("/api/applications")
+                people = self.client.get("/api/users")
+                vendors = self.client.get("/api/vendors")
+
+            self.assertEqual(applications.status_code, 200, applications.get_json())
+            self.assertEqual(people.status_code, 200, people.get_json())
+            self.assertEqual(vendors.status_code, 200, vendors.get_json())
 
     def test_archive_does_not_change_status(self):
         with self.client.session_transaction() as session:
