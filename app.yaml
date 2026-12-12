@@ -1,3 +1,7 @@
+kind: wasmer.io/App.v0
+owner: chikwa20
+name: pmsvlams-not-final-1
+package: .
 volumes:
   - name: sqlite-storage
     mount: /data
