@@ -26,29 +26,33 @@ def _dashboard_for(role):
 @auth_bp.route("/login", methods=["POST"])
 def login():
     data     = request.get_json(force=True)
-    username = (data.get("username") or "").strip()
+    identifier = (data.get("email") or data.get("username") or "").strip()
     password = data.get("password") or ""
 
-    if not username or not password:
-        return jsonify({"ok": False, "error": "Username and password are required."}), 400
+    if not identifier or not password:
+        return jsonify({"ok": False, "error": "Email and password are required."}), 400
 
     conn = get_db()
     row  = conn.execute(
-        "SELECT * FROM users WHERE username=?", (username,)
+        "SELECT * FROM users WHERE lower(email)=lower(?) OR username=?", (identifier, identifier)
     ).fetchone()
 
     if not row:
         conn.close()
-        return jsonify({"ok": False, "error": "Invalid username or password."}), 401
+        return jsonify({"ok": False, "error": "Invalid email or password."}), 401
 
     user = dict(row)
     if not check_password_hash(user["password"], password):
         conn.close()
-        return jsonify({"ok": False, "error": "Invalid username or password."}), 401
+        return jsonify({"ok": False, "error": "Invalid email or password."}), 401
 
+    if int(user.get("is_archived") or 0):
+        conn.close()
+        return jsonify({"ok": False, "error": "Your account is archived. Contact the administrator."}), 403
     if user["status"] != "Active":
         conn.close()
-        return jsonify({"ok": False, "error": "Your account is inactive. Contact the administrator."}), 403
+        detail = "suspended" if user["status"] == "Suspended" else "inactive"
+        return jsonify({"ok": False, "error": f"Your account is {detail}. Contact the administrator."}), 403
 
     # Write Flask server-side session
     session["user_id"]   = user["id"]
@@ -131,15 +135,13 @@ def register():
         (uid, name, username, email, pw_hash, contact, address, ts),
     )
 
-    # Create vendor profile placeholder
+    # Create vendor profile placeholder (3NF: personal info lives on users)
     vid = next_id(conn, "vendors", "VND")
     conn.execute(
-        "INSERT INTO vendors(id,name,contact,email,address,stall_id,status,user_id,"
-        "id_status,lease_start,lease_end,created_at,updated_at) "
-        "VALUES(?,?,?,?,?,NULL,'Active',?,'None',NULL,NULL,?,?)",
-        (vid, name, contact, email, address, uid, ts, ts),
+        "INSERT INTO vendors(id,user_id,status,id_status,created_at,updated_at) "
+        "VALUES(?,?,'Pending','None',?,?)",
+        (vid, uid, ts, ts),
     )
-    conn.execute("INSERT INTO vendor_lifecycle(vendor_id,status,updated_at) VALUES(?,'Pending',?)", (vid, ts))
 
     notify_welcome(conn, uid)
     notify_role(conn, "supervisor", "user_registered",
@@ -196,9 +198,11 @@ def update_profile():
         "UPDATE users SET name=?,username=?,email=?,contact=?,address=? WHERE id=?",
         (name, username, email, contact, address, uid),
     )
-    # Keep vendor name in sync if this user is a vendor
-    conn.execute("UPDATE vendors SET name=?,contact=?,email=?,address=?,shop_type=?,updated_at=? WHERE user_id=?",
-                 (name, contact, email, address, shop_type, now_str(), uid))
+    # Keep vendor trade description updated if this user is a vendor
+    conn.execute(
+        "UPDATE vendors SET shop_type=?,updated_at=? WHERE user_id=?",
+        (shop_type, now_str(), uid),
+    )
     auditlog(conn, uid, name, "update_profile", "User", uid, "Profile updated.")
     conn.commit()
 

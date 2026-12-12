@@ -37,15 +37,6 @@ CREATE TABLE violation_types (
     auto_apply      INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE utility_rates (
-    id              TEXT PRIMARY KEY,
-    utility_type    TEXT NOT NULL CHECK(utility_type IN ('Water','Electricity')),
-    rate            REAL NOT NULL,
-    unit            TEXT NOT NULL,
-    effective_date  TEXT NOT NULL,
-    set_by          TEXT REFERENCES users(id)
-);
-
 -- ---------------------------------------------------------------------------
 -- PEOPLE / ACCOUNTS
 -- ---------------------------------------------------------------------------
@@ -129,6 +120,7 @@ CREATE TABLE stall_photos (
     file_path   TEXT NOT NULL,
     caption     TEXT NOT NULL DEFAULT '',
     uploaded_by TEXT REFERENCES users(id),
+    is_archived INTEGER NOT NULL DEFAULT 0 CHECK(is_archived IN (0,1)),
     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
@@ -266,23 +258,6 @@ CREATE TABLE vendor_advance_credits (
     created_at      TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
-CREATE TABLE utility_bills (
-    id              TEXT PRIMARY KEY,
-    utility_type    TEXT NOT NULL CHECK(utility_type IN ('Water','Electricity')),
-    vendor_id       TEXT NOT NULL REFERENCES vendors(id),
-    stall_id        TEXT REFERENCES stalls(id),
-    period          TEXT NOT NULL,
-    due_date        TEXT NOT NULL,
-    prev_reading    REAL NOT NULL DEFAULT 0,
-    curr_reading    REAL NOT NULL DEFAULT 0,
-    rate            REAL NOT NULL DEFAULT 0,       -- rate frozen at bill time
-    status          TEXT NOT NULL DEFAULT 'Unpaid'
-                        CHECK(status IN ('Unpaid','Partially Paid','Paid')),
-    created_at      TEXT NOT NULL DEFAULT (datetime('now','localtime')),
-    updated_at      TEXT NOT NULL DEFAULT (datetime('now','localtime'))
-);
--- REMOVED: usage (= curr_reading - prev_reading), amount (= usage * rate), paid (derived)
-
 -- ---------------------------------------------------------------------------
 -- COMPLIANCE / REPORTS / COMMS
 -- ---------------------------------------------------------------------------
@@ -411,13 +386,6 @@ SELECT
 FROM bills b
 LEFT JOIN payments p ON p.bill_id = b.id
 GROUP BY b.id;
-
-CREATE VIEW utility_bill_amounts AS
-SELECT
-    id AS utility_bill_id,
-    (curr_reading - prev_reading) AS usage,
-    (curr_reading - prev_reading) * rate AS amount
-FROM utility_bills;
 
 CREATE VIEW stall_occupancy AS
 SELECT

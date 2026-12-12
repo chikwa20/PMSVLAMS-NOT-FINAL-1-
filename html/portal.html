@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Market Operations Portal</title>
   <link rel="stylesheet" href="/css/base.css?v=9" />
-  <link rel="stylesheet" href="/css/portal.css?v=15" />
-  <link rel="stylesheet" href="/css/stall-map.css?v=10" />
+  <link rel="stylesheet" href="/css/portal.css?v=31" />
+  <link rel="stylesheet" href="/css/stall-map.css?v=12" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" />
 </head>
 <body class="portal-page">
   <div class="portal-sticky-shell">
   <header class="portal-header">
     <a class="portal-brand" href="/portal"><span class="portal-brand-mark"><i class="ri-store-2-line"></i></span><span><strong>Minglanilla Market</strong><small>Stall and Vendor Management</small></span></a>
-    <div class="portal-account"><span id="portalUser"></span><button id="profileButton" class="account-icon-button" type="button" aria-label="Open profile" title="Profile"><i class="ri-user-line" aria-hidden="true"></i></button><button id="logoutButton" class="btn-secondary" type="button">Sign out</button></div>
+    <div class="portal-account"><div class="portal-account-menu"><button id="profileButton" class="account-icon-button" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" title="Account menu"><i class="ri-user-line" aria-hidden="true"></i></button><div id="accountDropdown" class="portal-account-dropdown" role="menu" hidden><button type="button" role="menuitem" data-account-profile><i class="ri-user-line" aria-hidden="true"></i> Profile</button><button type="button" role="menuitem" data-account-signout><i class="ri-logout-box-line" aria-hidden="true"></i> Sign out</button></div></div></div>
   </header>
   <nav id="portalNav" class="portal-nav" aria-label="Main menu"></nav>
   </div>
   <main id="portalMain" class="portal-main" tabindex="-1"><div class="loading-state">Loading your market workspace…</div></main>
   <div id="portalToast" class="portal-toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="/js/stall-map.js?v=9"></script>
-  <script src="/js/portal.js?v=21"></script>
+  <script src="/js/stall-map.js?v=11"></script>
+  <script src="/js/portal.js?v=59"></script>
 </body>
 </html>

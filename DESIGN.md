@@ -44,3 +44,7 @@ Before completing a UI change, inspect the affected page and its shared componen
 Update `README.md` and this guide together whenever a recurring project-wide UI rule changes.
 
 When changing the portal stylesheets, increment their query version in `html/portal.html` so connected devices fetch the current styles rather than a cached file.
+
+- Long navigation button rows stay on one line and support horizontal touch swiping and trackpad/keyboard scrolling. Keep each button reachable and prevent page-level horizontal overflow.
+
+- Bundle interface icon assets locally so dashboards retain their icons offline. Profile menus contain Profile and Sign out, use an accessible icon-only trigger, and close on Escape or outside click.

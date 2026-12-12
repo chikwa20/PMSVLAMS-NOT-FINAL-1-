@@ -85,19 +85,87 @@ class WelcomeNotificationTests(unittest.TestCase):
                         "username": "new-staff",
                         "role": "staff",
                         "password": "test-password-123",
+                        "confirmPassword": "test-password-123",
                         "contact": "09123456789",
                         "email": "newstaff@example.invalid",
                         "address": "Test address",
                         "validId": (io.BytesIO(b"image"), "id.png"),
-                        "papers": (io.BytesIO(b"document"), "papers.pdf"),
+                        "papers": (io.BytesIO(b"%PDF-1.7\nstaff appointment papers"), "papers.pdf"),
+                    },
+                    content_type="multipart/form-data",
+                )
+                papers_response = client.get(
+                    f"/api/users/{response.json['data']['id']}/documents/papers"
+                ) if response.status_code == 201 else None
+        finally:
+            application.app.config["UPLOAD_FOLDER"] = original_upload_dir
+
+        self.assertEqual(response.status_code, 201, response.get_data(as_text=True))
+        self.assertIsNotNone(papers_response)
+        self.assertEqual(papers_response.mimetype, "application/pdf")
+        self.assertIn("inline", papers_response.headers["Content-Disposition"])
+        papers_response.close()
+        self.assert_one_welcome("new-staff")
+
+    def test_staff_account_papers_must_be_pdf(self):
+        client = application.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "U-001"
+
+        original_upload_dir = application.app.config["UPLOAD_FOLDER"]
+        application.app.config["UPLOAD_FOLDER"] = self.upload_dir
+        try:
+            with patch.object(core, "get_db", side_effect=self.connect):
+                response = client.post(
+                    "/api/users",
+                    data={
+                        "name": "New Staff",
+                        "username": "new-staff",
+                        "role": "staff",
+                        "password": "test-password-123",
+                        "confirmPassword": "test-password-123",
+                        "contact": "09123456789",
+                        "email": "newstaff@example.invalid",
+                        "address": "Test address",
+                        "validId": (io.BytesIO(b"image"), "id.png"),
+                        "papers": (io.BytesIO(b"not a pdf"), "papers.pdf"),
                     },
                     content_type="multipart/form-data",
                 )
         finally:
             application.app.config["UPLOAD_FOLDER"] = original_upload_dir
 
-        self.assertEqual(response.status_code, 201, response.get_data(as_text=True))
-        self.assert_one_welcome("new-staff")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("must be a PDF", response.get_data(as_text=True))
+
+    def test_existing_image_papers_open_inline(self):
+        client = application.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "U-001"
+
+        papers_path = os.path.join(self.upload_dir, "papers.jpg")
+        with open(papers_path, "wb") as papers_file:
+            papers_file.write(b"legacy image document")
+        conn = self.connect()
+        conn.execute(
+            "INSERT INTO staff_account_documents(user_id,valid_id_path,papers_path,submitted_by) "
+            "VALUES('U-002','id.png','papers.jpg','U-001')"
+        )
+        conn.commit()
+        conn.close()
+
+        original_upload_dir = application.app.config["UPLOAD_FOLDER"]
+        application.app.config["UPLOAD_FOLDER"] = self.upload_dir
+        try:
+            with patch.object(core, "get_db", side_effect=self.connect):
+                response = client.get("/api/users/U-002/documents/papers")
+        finally:
+            application.app.config["UPLOAD_FOLDER"] = original_upload_dir
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/jpeg")
+        self.assertIn("inline", response.headers["Content-Disposition"])
+        response.close()
 
 
 if __name__ == "__main__":

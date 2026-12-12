@@ -22,6 +22,7 @@ class DeploymentResetTests(unittest.TestCase):
         self.conn.close()
 
     def _insert_test_data(self):
+        db.seed_reference_data(self.conn)
         users = (
             ("U-001", "Admin", "perezvisor", "supervisor"),
             ("U-002", "Vendor", "vendor-test", "vendor"),
@@ -34,16 +35,15 @@ class DeploymentResetTests(unittest.TestCase):
             )
 
         self.conn.execute(
-            "INSERT INTO stalls(id,number,section,length,width,rate,status,map_x,map_y,created_at,updated_at) "
-            "VALUES('STL-001','W-01','West Block',3,4,125,'Occupied',69,169,'created','updated')"
+            "INSERT INTO stalls(id,number,section_id,category_id,length,width,rate,status,map_x,map_y,created_at,updated_at) "
+            "VALUES('STL-001','W-01','SEC-001','CAT-000',3,4,125,'Occupied',69,169,'created','updated')"
         )
         self.conn.execute(
-            "INSERT INTO vendors(id,name,stall_id,status,user_id) "
-            "VALUES('VND-001','Test Vendor','STL-001','Active','U-002')"
+            "INSERT INTO vendors(id,user_id,status) "
+            "VALUES('VND-001','U-002','Active')"
         )
-        self.conn.execute("UPDATE stalls SET vendor_id='VND-001' WHERE id='STL-001'")
         self.conn.execute(
-            "INSERT INTO collectors(id,name,user_id) VALUES('COL-001','Test Collector','U-003')"
+            "INSERT INTO collectors(id,user_id) VALUES('COL-001','U-003')"
         )
         self.conn.execute(
             "INSERT INTO staff_account_documents(user_id,valid_id_path,papers_path,submitted_by) "
@@ -70,16 +70,12 @@ class DeploymentResetTests(unittest.TestCase):
             "VALUES('PAY-001','BIL-001','VND-001','COL-001',125,'Cash','2026-01-01')"
         )
         self.conn.execute(
-            "INSERT INTO receipts(id,payment_id,receipt_no,date) "
-            "VALUES('RCP-001','PAY-001','REC-001','2026-01-01')"
+            "INSERT INTO receipts(id,payment_id,date) "
+            "VALUES('RCP-001','PAY-001','2026-01-01')"
         )
         self.conn.execute(
-            "INSERT INTO utility_bills(id,type,vendor_id,period,due_date) "
-            "VALUES('UTL-001','Water','VND-001','2026-01','2026-01-31')"
-        )
-        self.conn.execute(
-            "INSERT INTO violations(id,vendor_id,type,date) "
-            "VALUES('VIO-001','VND-001','Test','2026-01-01')"
+            "INSERT INTO violations(id,vendor_id,violation_type_id,date) "
+            "VALUES('VIO-001','VND-001','VT-001','2026-01-01')"
         )
         self.conn.execute(
             "INSERT INTO vendor_id_submissions(id,vendor_id,user_id) "
@@ -101,16 +97,6 @@ class DeploymentResetTests(unittest.TestCase):
         )
         self.conn.execute(
             "INSERT INTO audit_logs(id,action) VALUES('AUD-001','test')"
-        )
-        self.conn.execute(
-            "INSERT INTO utility_rates(id,type,rate,unit,effective_date,set_by) "
-            "VALUES('RATE-001','Water',1.25,'m3','2026-01-01','U-003')"
-        )
-        self.conn.execute(
-            "INSERT INTO business_categories(id,name) VALUES('CAT-001','Dry goods')"
-        )
-        self.conn.execute(
-            "INSERT INTO violation_types(id,name) VALUES('VT-001','Test violation')"
         )
         self.conn.commit()
 
@@ -134,10 +120,10 @@ class DeploymentResetTests(unittest.TestCase):
         )
         self.assertEqual(
             tuple(self.conn.execute(
-                "SELECT id,number,section,length,width,rate,status,vendor_id,map_x,map_y,created_at "
-                "FROM stalls"
+                "SELECT s.id,s.number,sec.name,s.length,s.width,s.rate,s.status,s.map_x,s.map_y,s.created_at "
+                "FROM stalls s JOIN sections sec ON sec.id=s.section_id"
             ).fetchone()),
-            ("STL-001", "W-01", "West Block", 3, 4, 125, "Available", None, 69, 169, "created"),
+            ("STL-001", "W-01", "West Block", 3, 4, 125, "Available", 69, 169, "created"),
         )
         self.assertEqual(
             [tuple(row) for row in self.conn.execute(
@@ -161,16 +147,10 @@ class DeploymentResetTests(unittest.TestCase):
                     0,
                     table,
                 )
-        self.assertEqual(
-            tuple(self.conn.execute(
-                "SELECT rate,set_by FROM utility_rates WHERE id='RATE-001'"
-            ).fetchone()),
-            (1.25, None),
-        )
-        self.assertEqual(
+        self.assertGreaterEqual(
             self.conn.execute("SELECT COUNT(*) FROM business_categories").fetchone()[0], 1
         )
-        self.assertEqual(
+        self.assertGreaterEqual(
             self.conn.execute("SELECT COUNT(*) FROM violation_types").fetchone()[0], 1
         )
         self.assertFalse(self.conn.execute("PRAGMA foreign_key_check").fetchall())

@@ -2,11 +2,12 @@
 import os
 import secrets
 import sys
+import threading
 
 from flask import Flask, jsonify, redirect, send_from_directory, session
 
 from .auth import auth_bp
-from .api.core import core_bp
+from .api.core import core_bp, run_scheduled_automations
 from .db import (
     DB_PATH,
     deployment_reset_preview,
@@ -14,10 +15,32 @@ from .db import (
     init_db,
     reset_deployment_data,
 )
+from .api import core as core_api
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML_DIR = os.path.join(ROOT_DIR, "html")
 UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
+
+
+def _load_local_env():
+    """Read simple KEY=value entries without overriding machine environment."""
+    path = os.path.join(ROOT_DIR, ".env")
+    try:
+        with open(path, encoding="utf-8") as env_file:
+            for line in env_file:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                value = value.strip()
+                while len(value) >= 2 and value[0] in "\"'" and value[-1] in "\"'":
+                    value = value[1:-1].strip()
+                os.environ.setdefault(key.strip().lstrip("\ufeff"), value.strip())
+    except OSError:
+        pass
+
+
+_load_local_env()
 
 app = Flask(__name__, static_folder=None)
 app.config.update(
@@ -39,6 +62,21 @@ def home():
 @app.get("/portal")
 def portal():
     return send_from_directory(HTML_DIR, "portal.html")
+
+
+@app.get("/collector")
+def collector_page():
+    return redirect("/portal?view=collector")
+
+
+@app.get("/pay/<reference>")
+def public_bill(reference):
+    return core_api.public_payment_page(reference)
+
+
+@app.get("/pay/<reference>/return")
+def public_bill_return(reference):
+    return core_api.public_payment_page(reference, returned=True)
 
 
 @app.get("/html/<path:page>")
@@ -91,10 +129,7 @@ def resetD():
         for table, count in preview["record_counts"].items():
             print(f"  {table}: {count}")
         print(f"Uploaded files to remove: {preview['upload_count']}")
-        print(
-            "Utility-rate values and reference catalogs will be retained; "
-            f"non-admin rate attributions to clear: {preview['rate_attributions']}"
-        )
+        print("Reference catalogs will be retained.")
         print("This operation is irreversible.")
         if input("Type RESETD to continue: ") != "RESETD":
             print("Reset cancelled; no data was changed.")
@@ -119,7 +154,23 @@ def main():
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     init_db()
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
+    stop_automations = threading.Event()
+
+    def automation_worker():
+        while not stop_automations.wait(60):
+            try:
+                run_scheduled_automations()
+            except Exception:
+                app.logger.exception("Scheduled rent and application maintenance did not complete")
+
+    run_scheduled_automations()
+    worker = threading.Thread(target=automation_worker, name="market-scheduled-automations", daemon=True)
+    worker.start()
+    try:
+        app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=False)
+    finally:
+        stop_automations.set()
+        worker.join(timeout=2)
 
 
 if __name__ == "__main__":

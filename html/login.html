@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sign in · Minglanilla Market</title>
+  <title>Sign in Â· Minglanilla Market</title>
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/portal.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" />
 </head>
 <body class="portal-page auth-screen">
   <main class="auth-shell">
@@ -16,14 +15,14 @@
       <h1>Welcome back</h1>
       <p class="muted">Sign in to manage your market account.</p>
       <form id="loginForm" class="portal-form">
-        <label>Username<input name="username" autocomplete="username" required /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required /></label>
         <label>Password<div class="password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" required /><button type="button" class="password-toggle" data-password-toggle="loginPassword" aria-label="Show password" aria-pressed="false"><i class="ri-eye-line" aria-hidden="true"></i></button></div></label>
         <p id="loginError" class="form-message" role="alert"></p>
         <button class="btn-primary" type="submit">Sign in <i class="ri-arrow-right-line"></i></button>
       </form>
       <div class="auth-links"><span>New vendor or applicant?</span> <a href="/html/register.html">Create an account</a></div>
       <a class="back-link" href="/html/index.html"><i class="ri-arrow-left-line"></i> Public market page</a>
-      <details class="demo-access"><summary>Defense demo accounts</summary><p>Administrator: perezvisor / perez123</p><p>Leasing officer: jerald / jerald123</p><p>Collection officer: jet / jet12345</p><p>Vendor: michaelS / michaelS123</p><p>Vendor: jairoshC / jairoshC123</p></details>
+      <details class="demo-access"><summary>Defense demo accounts</summary><p>Administrator: perez@market.gov.ph / perez123</p><p>Leasing Officer: jerald@market.gov.ph / jerald123</p><p>Collector: jet@market.gov.ph / jet12345</p></details>
     </section>
   </main>
   <script>
@@ -48,7 +47,7 @@
       event.preventDefault(); errorBox.textContent = '';
       const fields = new FormData(form);
       try {
-        const response = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({username:fields.get('username'), password:fields.get('password')}) });
+        const response = await fetch('/api/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({email:fields.get('email'), password:fields.get('password')}) });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error || 'Sign in failed.');
         location.assign(requestedStall ? portalTarget : (result.redirect || '/portal'));
