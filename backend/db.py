@@ -4,10 +4,28 @@ publicmarket.db is stored alongside this file (backend/publicmarket.db).
 """
 import sqlite3
 import os
+
+
+#newly added
+import shutil
+
 from datetime import datetime
 from werkzeug.security import generate_password_hash
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "publicmarket.db")
+# DB_PATH = os.path.join(os.path.dirname(__file__), "publicmarket.db")
+
+ORIGINAL_DB = os.path.join(os.path.dirname(__file__), "publicmarket.db")
+PERSISTENT_DIR = "/data"
+PERSISTENT_DB = os.path.join(PERSISTENT_DIR, "publicmarket.db")
+
+if os.path.exists(PERSISTENT_DIR):
+    if not os.path.exists(PERSISTENT_DB) and os.path.exists(ORIGINAL_DB):
+        shutil.copy2(ORIGINAL_DB, PERSISTENT_DB)
+    DB_PATH = PERSISTENT_DB
+else:
+    DB_PATH = ORIGINAL_DB
+
+
 RESET_ADMIN_USERNAME = "perezvisor"
 WELCOME_NOTIFICATION_MESSAGE = (
     "Welcome to the Minglanilla Public Market management portal."
