@@ -1,29 +1,235 @@
 """
-db.py — Database connection, 3NF schema creation, and seed data loader.
-publicmarket.db is stored alongside this file (backend/publicmarket.db).
+db.pay — Neon PostgreSQL connection, schema, and seed-data loader.
+Set DATABASE_URL to the Neon connection string before calling get_db().
 """
-import sqlite3
 import os
+import re
+from datetime import datetime, timedelta, timezone
 
-
-#newly added
-import shutil
-
-from datetime import datetime
 from werkzeug.security import generate_password_hash
 
-# DB_PATH = os.path.join(os.path.dirname(__file__), "publicmarket.db")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-ORIGINAL_DB = os.path.join(os.path.dirname(__file__), "publicmarket.db")
-PERSISTENT_DIR = "/data"
-PERSISTENT_DB = os.path.join(PERSISTENT_DIR, "publicmarket.db")
+MANILA_TIMEZONE = timezone(timedelta(hours=8))
 
-if os.path.exists(PERSISTENT_DIR):
-    if not os.path.exists(PERSISTENT_DB) and os.path.exists(ORIGINAL_DB):
-        shutil.copy2(ORIGINAL_DB, PERSISTENT_DB)
-    DB_PATH = PERSISTENT_DB
-else:
-    DB_PATH = ORIGINAL_DB
+
+def _replace_placeholders(sql):
+    """Translate SQLite question-mark placeholders outside SQL literals/comments."""
+    output = []
+    quote = None
+    line_comment = False
+    block_comment = False
+    index = 0
+
+    while index < len(sql):
+        char = sql[index]
+        next_char = sql[index + 1] if index + 1 < len(sql) else ""
+
+        if line_comment:
+            output.append(char)
+            if char == "\n":
+                line_comment = False
+        elif block_comment:
+            output.append(char)
+            if char == "*" and next_char == "/":
+                output.append(next_char)
+                index += 1
+                block_comment = False
+        elif quote:
+            output.append(char)
+            if char == quote:
+                if next_char == quote:
+                    output.append(next_char)
+                    index += 1
+                else:
+                    quote = None
+            elif char == "\\" and quote == "'":
+                if next_char:
+                    output.append(next_char)
+                    index += 1
+        elif char in ("'", '"', "`"):
+            quote = char
+            output.append(char)
+        elif char == "-" and next_char == "-":
+            output.extend((char, next_char))
+            index += 1
+            line_comment = True
+        elif char == "/" and next_char == "*":
+            output.extend((char, next_char))
+            index += 1
+            block_comment = True
+        elif char == "?":
+            output.append("%s")
+        else:
+            output.append(char)
+        index += 1
+
+    return "".join(output)
+
+
+def _translate_sql(sql):
+    """Translate remaining SQLite-style call-site SQL to PostgreSQL."""
+    statement = sql.strip()
+    table_info = re.fullmatch(r"PRAGMA\s+table_info\(([A-Za-z_][A-Za-z0-9_]*)\)", statement, re.I)
+    if table_info:
+        return (
+            "SELECT column_name AS name FROM information_schema.columns "
+            "WHERE table_schema = current_schema() AND table_name = %s",
+            (table_info.group(1).lower(),),
+        )
+    if re.match(r"^PRAGMA\s+foreign_key_check\b", statement, re.I):
+        return (
+            "SELECT conrelid::regclass::text AS table, NULL::text AS rowid, "
+            "confrelid::regclass::text AS parent, 0 AS fkid "
+            "FROM pg_constraint WHERE contype = 'f' AND NOT convalidated",
+            None,
+        )
+    if re.match(r"^PRAGMA\b", statement, re.I):
+        raise ValueError(f"Unsupported SQLite PRAGMA for PostgreSQL: {statement}")
+
+    statement = _replace_placeholders(statement)
+    statement = re.sub(r"\bBEGIN\s+IMMEDIATE\b", "BEGIN", statement, flags=re.I)
+    statement = re.sub(
+        r"\b([A-Za-z_][A-Za-z0-9_.]*)\s*=\s*(%s)\s+COLLATE\s+NOCASE\b",
+        r"LOWER(\1) = LOWER(\2)",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"datetime\(\s*'now'\s*,\s*'localtime'\s*\)",
+        "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD HH24:MI:SS')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"date\(\s*'now'\s*,\s*'localtime'\s*\)",
+        "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+    r"date\(\s*(%s|[A-Za-z_][A-Za-z0-9_.]*)\s*,\s*'\+(\d+)\s+days?'\s*\)",
+    r"to_char(to_date(\1, 'YYYY-MM-DD') + INTERVAL '\2 days', 'YYYY-MM-DD')",
+    statement,
+    flags=re.I,
+    )
+    statement = re.sub(
+        r"datetime\(\s*'now'\s*,\s*'localtime'\s*,\s*'-(\d+)\s+days?'\s*\)",
+        r"(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila' - INTERVAL '\1 days')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"datetime\((COALESCE\([^()]*\))\)",
+        r"(\1)::timestamp",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"strftime\(\s*'%Y-W%W'\s*,\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)",
+        r"to_char(to_date(\1, 'YYYY-MM-DD'), 'YYYY-\"W\"IW')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"strftime\(\s*'%Y-%m'\s*,\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)",
+        r"to_char(to_date(\1, 'YYYY-MM-DD'), 'YYYY-MM')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"strftime\(\s*'%Y'\s*,\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)",
+        r"to_char(to_date(\1, 'YYYY-MM-DD'), 'YYYY')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(
+        r"printf\('%04d',\s*CAST\(substr\(([\w.]+),\s*instr\(\1,\s*'-'\)\s*\+\s*1\)\s+AS\s+INTEGER\)\)",
+        r"lpad(split_part(\1, '-', 2), 4, '0')",
+        statement,
+        flags=re.I,
+    )
+    statement = re.sub(r"\bCOLLATE\s+NOCASE\b", "", statement, flags=re.I)
+    if re.match(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b", statement, re.I):
+        statement = re.sub(
+            r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\b",
+            "INSERT INTO",
+            statement,
+            flags=re.I,
+        )
+        if "ON CONFLICT" not in statement.upper():
+            statement = statement.rstrip(";") + " ON CONFLICT DO NOTHING"
+    return statement, None
+
+
+class PgCursorWrapper:
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def fetchall(self):
+        return self._cursor.fetchall()
+
+    def __iter__(self):
+        return iter(self._cursor.fetchall())
+
+    @property
+    def rowcount(self):
+        return self._cursor.rowcount
+
+    @property
+    def lastrowid(self):
+        return None
+
+
+class PgConnectionWrapper:
+    """Expose the query and transaction methods used by this module."""
+
+    def __init__(self, dsn):
+        import psycopg2
+        from psycopg2.extras import DictCursor
+
+        self._connection = psycopg2.connect(
+            dsn,
+            options="-c timezone=Asia/Manila",
+        )
+        self._dict_cursor = DictCursor
+        self.IntegrityError = psycopg2.IntegrityError
+        self.OperationalError = psycopg2.OperationalError
+
+    def execute(self, sql, params=None):
+        translated_sql, translated_params = _translate_sql(sql)
+
+        cursor = self._connection.cursor(
+            cursor_factory=self._dict_cursor
+        )
+        if translated_sql is not None:
+            bound_params = translated_params if translated_params is not None else params
+            if bound_params is None:
+                cursor.execute(translated_sql)
+            else:
+                cursor.execute(translated_sql, tuple(bound_params))
+        return PgCursorWrapper(cursor)
+
+    def executescript(self, script):
+        cursor = self._connection.cursor()
+        try:
+            cursor.execute(script)
+        finally:
+            cursor.close()
+
+    def commit(self):
+        self._connection.commit()
+
+    def rollback(self):
+        self._connection.rollback()
+
+    def close(self):
+        self._connection.close()
 
 
 RESET_ADMIN_USERNAME = "perezvisor"
@@ -86,16 +292,14 @@ DEFAULT_VIOLATION_TYPES = (
 
 
 def get_db():
-    """Return a new SQLite connection with row_factory set to dict-like Row."""
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")
-    return conn
+    """Return a Neon PostgreSQL connection."""
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL must be set to connect to Neon PostgreSQL.")
+    return PgConnectionWrapper(DATABASE_URL)
 
 
 def dict_row(row):
-    """Convert sqlite3.Row to plain dict (None-safe)."""
+    """Convert SQLite or PostgreSQL row data to a plain dict (None-safe)."""
     if row is None:
         return None
     return dict(row)
@@ -108,7 +312,7 @@ def dict_rows(rows):
 # ──────────────────────────────────────────────────────────────
 # 3NF SCHEMA
 # ──────────────────────────────────────────────────────────────
-SCHEMA = """
+_SQLITE_SCHEMA_TEMPLATE = """
 PRAGMA foreign_keys = ON;
 
 -- ── LOOKUP / REFERENCE TABLES ────────────────────────────────
@@ -648,12 +852,158 @@ CREATE TRIGGER IF NOT EXISTS prevent_delete_business_categories BEFORE DELETE ON
 CREATE TRIGGER IF NOT EXISTS prevent_delete_sections BEFORE DELETE ON sections BEGIN SELECT RAISE(ABORT,'Records are archived, never deleted.'); END;
 """
 
+PROTECTED_DELETE_TABLES = (
+    "users",
+    "stalls",
+    "stall_photos",
+    "vendors",
+    "collectors",
+    "staff_account_documents",
+    "lease_contracts",
+    "lease_renewal_requests",
+    "stall_applications",
+    "stall_status_history",
+    "bills",
+    "payments",
+    "receipts",
+    "vendor_advance_credits",
+    "bill_advance_allocations",
+    "violations",
+    "vendor_id_submissions",
+    "vendor_reports",
+    "daily_collection_reports",
+    "notifications",
+    "audit_logs",
+    "violation_types",
+    "business_categories",
+    "sections",
+)
+
+
+def _build_postgres_schema(sqlite_schema):
+    """Convert the shared schema's SQLite-only constructs to PostgreSQL DDL."""
+    schema = sqlite_schema.split("-- ── TRIGGERS", 1)[0]
+    schema = re.sub(r"PRAGMA\s+foreign_keys\s*=\s*ON\s*;", "", schema, flags=re.I)
+    schema = re.sub(
+        r"datetime\(\s*'now'\s*,\s*'localtime'\s*\)",
+        "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila', "
+        "'YYYY-MM-DD HH24:MI:SS')",
+        schema,
+        flags=re.I,
+    )
+    schema = re.sub(
+        r"date\(\s*'now'\s*,\s*'localtime'\s*\)",
+        "to_char(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Manila', 'YYYY-MM-DD')",
+        schema,
+        flags=re.I,
+    )
+    schema = re.sub(r"\bREAL\b", "NUMERIC", schema, flags=re.I)
+    schema = schema.replace(
+        "ON users(username COLLATE NOCASE)",
+        "ON users(LOWER(username))",
+    )
+    schema = re.sub(r"\bCOLLATE\s+NOCASE\b", "", schema, flags=re.I)
+    schema = schema.replace(
+        "CREATE VIEW IF NOT EXISTS",
+        "CREATE OR REPLACE VIEW",
+    )
+    schema = schema.replace("MAX(0,", "GREATEST(0,")
+    sqlite_receipt_number = (
+        "('OR-' || substr(r.date, 1, 4) || '-' || "
+        "printf('%04d', CAST(substr(r.id, instr(r.id, '-') + 1) AS INTEGER)))"
+    )
+    postgres_receipt_number = (
+        "('OR-' || substr(r.date, 1, 4) || '-' || "
+        "lpad(split_part(r.id, '-', 2), 4, '0'))"
+    )
+    schema = schema.replace(sqlite_receipt_number, postgres_receipt_number)
+    schema = re.sub(
+        r"CREATE TABLE IF NOT EXISTS sections\s*\(",
+        "DROP VIEW IF EXISTS receipt_details, bill_balances, "
+        "advance_credit_balances, stall_occupancy;\n"
+        "CREATE TABLE IF NOT EXISTS sections (",
+        schema,
+        count=1,
+        flags=re.I,
+    )
+    return schema
+
+
+def _build_postgres_trigger_schema():
+    statements = [
+        """
+CREATE OR REPLACE FUNCTION prevent_archived_record_delete()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'Records are archived, never deleted.';
+END;
+$$;
+""",
+        """
+CREATE OR REPLACE FUNCTION prevent_duplicate_rent_bill()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.type = 'Rent' AND EXISTS (
+        SELECT 1
+        FROM bills
+        WHERE stall_id = NEW.stall_id
+          AND period = NEW.period
+          AND type = 'Rent'
+          AND (
+              (NEW.lease_id IS NULL AND lease_id IS NULL)
+              OR (NEW.lease_id IS NOT NULL AND lease_id = NEW.lease_id)
+          )
+    ) THEN
+        RAISE EXCEPTION
+            'A rent bill already exists for this lease and billing period.'
+            USING ERRCODE = '23505';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+""",
+        """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_rent_lease_period
+    ON bills(lease_id, period)
+    WHERE type = 'Rent' AND lease_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_rent_stall_period
+    ON bills(stall_id, period)
+    WHERE type = 'Rent' AND lease_id IS NULL;
+DROP TRIGGER IF EXISTS prevent_duplicate_rent_bill_per_stall_period ON bills;
+CREATE TRIGGER prevent_duplicate_rent_bill_per_stall_period
+    BEFORE INSERT ON bills
+    FOR EACH ROW EXECUTE FUNCTION prevent_duplicate_rent_bill();
+""",
+    ]
+
+    for table in PROTECTED_DELETE_TABLES:
+        trigger = f"prevent_delete_{table}"
+        statements.append(
+            f'DROP TRIGGER IF EXISTS "{trigger}" ON "{table}";\n'
+            f'CREATE TRIGGER "{trigger}" BEFORE DELETE ON "{table}" '
+            "FOR EACH ROW EXECUTE FUNCTION prevent_archived_record_delete();"
+        )
+    return "\n".join(statements)
+
+
+POSTGRES_SCHEMA = _build_postgres_schema(_SQLITE_SCHEMA_TEMPLATE)
+POSTGRES_TRIGGER_SCHEMA = _build_postgres_trigger_schema()
+SCHEMA = POSTGRES_SCHEMA + "\n" + POSTGRES_TRIGGER_SCHEMA
+
 
 # ──────────────────────────────────────────────────────────────
 # ID GENERATOR & HELPERS
 # ──────────────────────────────────────────────────────────────
 def next_id(conn, table, prefix, id_col="id"):
     """Generate next prefixed ID like 'VND-007' based on existing rows."""
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table) or not re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_]*", id_col
+    ):
+        raise ValueError("Database table and ID column names must be identifiers.")
+    conn.execute(
+        "SELECT pg_advisory_xact_lock(hashtext(?))",
+        (f"{table}:{id_col}",),
+    )
     cur = conn.execute(f"SELECT {id_col} FROM {table} ORDER BY {id_col}")
     rows = cur.fetchall()
     nums = []
@@ -668,11 +1018,11 @@ def next_id(conn, table, prefix, id_col="id"):
 
 
 def now_str():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return datetime.now(MANILA_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def today_str():
-    return datetime.now().strftime("%Y-%m-%d")
+    return datetime.now(MANILA_TIMEZONE).strftime("%Y-%m-%d")
 
 
 def auditlog(conn, user_id, user_name, action, entity=None, entity_id=None, detail=""):
@@ -732,14 +1082,6 @@ def seed_reference_data(conn):
 # ──────────────────────────────────────────────────────────────
 # SCHEMA INIT
 # ──────────────────────────────────────────────────────────────
-def _table_sql(conn, table_name):
-    row = conn.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
-        (table_name,),
-    ).fetchone()
-    return row["sql"] if row and row["sql"] else ""
-
-
 def _ensure_users_status_model(conn):
     """Ensure account status and archive columns are present on users and collectors."""
     user_columns = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
@@ -758,15 +1100,20 @@ def _ensure_stall_photo_archive_model(conn):
 
 def init_db():
     conn = get_db()
-    conn.executescript(SCHEMA)
-    seed_reference_data(conn)
-    _ensure_users_status_model(conn)
-    _ensure_stall_photo_archive_model(conn)
-    conn.commit()
-    _seed_if_empty(conn)
-    _ensure_market_plan_data(conn)
-    conn.commit()
-    conn.close()
+    try:
+        conn.executescript(SCHEMA)
+        seed_reference_data(conn)
+        _ensure_users_status_model(conn)
+        _ensure_stall_photo_archive_model(conn)
+        conn.commit()
+        _seed_if_empty(conn)
+        _ensure_market_plan_data(conn)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def deployment_reset_preview(conn, upload_dir):
@@ -810,17 +1157,13 @@ def reset_deployment_data(conn, upload_dir):
                 entry.path for entry in entries if entry.is_file(follow_symlinks=False)
             ]
 
+    conn.commit()
     conn.execute("BEGIN IMMEDIATE")
     try:
-        protected_triggers = conn.execute(
-            "SELECT name,sql FROM sqlite_master "
-            "WHERE type='trigger' AND name LIKE 'prevent_delete_%' "
-            "AND tbl_name IN (" + ",".join("?" for _ in RESET_DELETE_TABLES + ("users",)) + ")",
-            RESET_DELETE_TABLES + ("users",),
-        ).fetchall()
-        for trigger in protected_triggers:
-            trigger_name = trigger["name"].replace('"', '""')
-            conn.execute(f'DROP TRIGGER "{trigger_name}"')
+        for table in PROTECTED_DELETE_TABLES:
+            conn.execute(
+                f'ALTER TABLE "{table}" DISABLE TRIGGER "prevent_delete_{table}"'
+            )
 
         for table in RESET_DELETE_TABLES:
             conn.execute(f'DELETE FROM "{table}"')
@@ -853,8 +1196,10 @@ def reset_deployment_data(conn, upload_dir):
         if conn.execute("PRAGMA foreign_key_check").fetchone():
             raise RuntimeError("Deployment reset would leave invalid foreign-key references.")
 
-        for trigger in protected_triggers:
-            conn.execute(trigger["sql"])
+        for table in PROTECTED_DELETE_TABLES:
+            conn.execute(
+                f'ALTER TABLE "{table}" ENABLE TRIGGER "prevent_delete_{table}"'
+            )
         conn.commit()
     except Exception:
         conn.rollback()
@@ -887,7 +1232,7 @@ def _legacy_plan_position(map_x, map_y):
 
 
 def _ensure_market_plan_data(conn):
-    """Keep every drawn stall dot backed by a durable SQLite stall record."""
+    """Keep every drawn stall dot backed by a durable stall record."""
     seed_reference_data(conn)
     section_ids = {
         row["name"]: row["id"]
