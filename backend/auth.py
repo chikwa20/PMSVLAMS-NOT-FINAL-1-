@@ -4,7 +4,8 @@ Handles: login, logout, register, session check, profile update, password change
 """
 from flask import Blueprint, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
-from .db_sqlite_backup import (
+#.db_sqlite_backup
+from .db import (
     auditlog, dict_row, dict_rows, email_in_use, get_db, next_id, now_str,
     notify_role, notify_user, notify_welcome, today_str,
 )
