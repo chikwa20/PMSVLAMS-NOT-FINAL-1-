@@ -13,7 +13,7 @@ if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 MANILA_TIMEZONE = timezone(timedelta(hours=8))
-
+DB_PATH = os.path.join(os.path.dirname(__file__), "publicmarket.db")
 
 def _replace_placeholders(sql):
     """Translate SQLite question-mark placeholders outside SQL literals/comments."""
