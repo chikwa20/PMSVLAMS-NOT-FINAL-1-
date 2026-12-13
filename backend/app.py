@@ -8,7 +8,7 @@ from flask import Flask, jsonify, redirect, send_from_directory, session
 
 from .auth import auth_bp
 from .api.core import core_bp, run_scheduled_automations
-from .db import (
+from .db_sqlite_backup import (
     DB_PATH,
     deployment_reset_preview,
     get_db,
@@ -172,6 +172,8 @@ def main():
         stop_automations.set()
         worker.join(timeout=2)
 
+
+init_db()
 
 if __name__ == "__main__":
     main()
