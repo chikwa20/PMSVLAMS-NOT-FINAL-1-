@@ -2154,8 +2154,8 @@ def _record_checkout_success(conn, bill, method="Maya Checkout", collector_user_
     )
     # Paid/partially-paid state is derived from the confirmed payment above; only the checkout attempt is cleared here.
     updated = conn.execute(
-        "UPDATE bills SET checkout_status='unpaid',checkout_id=CASE WHEN ? THEN checkout_id ELSE NULL END,"
-        "checkout_amount=CASE WHEN ? THEN checkout_amount ELSE NULL END,updated_at=? "
+        "UPDATE bills SET checkout_status='unpaid',checkout_id=CASE WHEN ? = 1 THEN checkout_id ELSE NULL END,"
+        "checkout_amount=CASE WHEN ? = 1 THEN checkout_amount ELSE NULL END,updated_at=? "
         "WHERE id=?",
         (1 if fully_paid else 0, 1 if fully_paid else 0, timestamp, bill["id"]),
     )
