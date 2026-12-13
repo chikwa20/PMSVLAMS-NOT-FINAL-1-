@@ -105,6 +105,18 @@ def dict_rows(rows):
     return [dict(r) for r in rows]
 
 
+def email_in_use(conn, email, exclude_user_id=None):
+    normalized_email = (email or "").strip()
+    if not normalized_email:
+        return False
+    query = "SELECT 1 FROM users WHERE lower(trim(email))=lower(?)"
+    params = [normalized_email]
+    if exclude_user_id is not None:
+        query += " AND id<>?"
+        params.append(exclude_user_id)
+    return conn.execute(query + " LIMIT 1", params).fetchone() is not None
+
+
 # ──────────────────────────────────────────────────────────────
 # 3NF SCHEMA
 # ──────────────────────────────────────────────────────────────
@@ -153,6 +165,10 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase
     ON users(username COLLATE NOCASE);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique
+    ON users(lower(trim(email)))
+    WHERE email IS NOT NULL AND trim(email) <> '';
 
 CREATE TABLE IF NOT EXISTS system_settings (
     setting_key   TEXT PRIMARY KEY,

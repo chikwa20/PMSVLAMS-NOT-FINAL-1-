@@ -21,9 +21,10 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory,
 from werkzeug.utils import secure_filename
 
 from .. import maya_adapter
-from ..db_sqlite_backup import (
-    PLAN_BLOCKS, auditlog, dict_row, dict_rows, get_db, next_id, now_str,
-    notify_role, notify_user, notify_welcome, today_str,
+#.db_sqlite_backup
+from ..db import (
+    PLAN_BLOCKS, auditlog, dict_row, dict_rows, email_in_use, get_db, next_id,
+    now_str, notify_role, notify_user, notify_welcome, today_str,
 )
 
 PLAN_SLOTS = [(x, y) for _name, xs, ys, _prefix in PLAN_BLOCKS for y in ys for x in xs]
@@ -1316,12 +1317,13 @@ def vendor_search_details(vendor_id):
 def update_vendor(vendor_id):
     user, data = request.market_user, _data()
     conn = get_db()
+    conn.execute("BEGIN IMMEDIATE")
     row = conn.execute(_VENDOR_SELECT + " WHERE v.id=?", (vendor_id,)).fetchone()
     if not row:
         conn.close(); return _json_error("Vendor not found.", 404)
     shop_type = (data.get("shopType", row["shop_type"]) or "").strip()
     contact = (data.get("contact", row["contact"]) or "").strip()
-    email = (data.get("email", row["email"]) or "").strip()
+    email = (data.get("email", row["email"]) or "").strip() or None
     address = (data.get("address", row["address"]) or "").strip()
     status = (data.get("status") or "").strip()
     old_status = row["status"]
@@ -1329,6 +1331,10 @@ def update_vendor(vendor_id):
         conn.close(); return _json_error("Choose Active, Inactive, Suspended, or Pending.")
     if status and status != old_status and user["role"] != ADMIN:
         conn.close(); return _json_error("Only an administrator can change vendor status.", 403)
+    if row["user_id"] and email_in_use(conn, email, exclude_user_id=row["user_id"]):
+        conn.rollback()
+        conn.close()
+        return _json_error("That email address is already in use.", 409)
     if status in {"Inactive", "Suspended"} and row["user_id"]:
         conn.execute("UPDATE users SET status=? WHERE id=?", (status, row["user_id"]))
     elif status in {"Active", "Pending"} and row["user_id"] and old_status in {"Inactive", "Suspended"}:
@@ -1607,7 +1613,7 @@ def submit_application():
     business_name = (request.form.get("businessName") or vendor["name"] or "").strip()
     shop_type = (request.form.get("shopType") or "").strip()
     contact = (request.form.get("contact") or "").strip()
-    email = (request.form.get("email") or "").strip()
+    email = (request.form.get("email") or "").strip() or None
     address = (request.form.get("address") or "").strip()
     requirements = (request.form.get("requirements") or "").strip()
     requested_start = (request.form.get("requestedLeaseStart") or "").strip()
@@ -1619,6 +1625,10 @@ def submit_application():
     preferred_stall_id = stall_ids[0] if stall_ids else ""
     if not business_name or not shop_type or len(stall_ids) != 1 or not contact or not address:
         conn.close(); return _json_error("Choose exactly one available stall and complete the required business information.")
+    if email_in_use(conn, email, exclude_user_id=user["id"]):
+        conn.rollback()
+        conn.close()
+        return _json_error("That email address is already in use.", 409)
     active_lease = conn.execute("SELECT 1 FROM lease_contracts WHERE vendor_id=? AND status='Active' AND end_date>=? LIMIT 1", (vendor["id"], today_str())).fetchone()
     if vendor["stall_id"] or active_lease:
         conn.close(); return _json_error("Each vendor may have only one assigned stall. End the current assignment before applying again.", 409)
@@ -1702,7 +1712,7 @@ def update_returned_application(application_id):
     business_name = (request.form.get("businessName") or "").strip()
     shop_type = (request.form.get("shopType") or "").strip()
     contact = (request.form.get("contact") or "").strip()
-    email = (request.form.get("email") or "").strip()
+    email = (request.form.get("email") or "").strip() or None
     address = (request.form.get("address") or "").strip()
     requirements = (request.form.get("requirements") or "").strip()
     preferred_stall_id = (request.form.get("preferredStallId") or "").strip()
@@ -1710,6 +1720,10 @@ def update_returned_application(application_id):
     requested_end = (request.form.get("requestedLeaseEnd") or application["requested_lease_end"] or "").strip()
     if not business_name or not shop_type or not preferred_stall_id or not contact or not address:
         conn.close(); return _json_error("Select an available stall on the map and complete the required business information.")
+    if email_in_use(conn, email, exclude_user_id=user["id"]):
+        conn.rollback()
+        conn.close()
+        return _json_error("That email address is already in use.", 409)
     try:
         start_value, end_value = date.fromisoformat(requested_start), date.fromisoformat(requested_end)
         if start_value < date.today() or end_value < _add_months(start_value):
@@ -3144,7 +3158,7 @@ def create_user():
     password = data.get("password") or ""
     confirm_password = data.get("confirmPassword") or ""
     contact = (data.get("contact") or "").strip()
-    email = (data.get("email") or "").strip()
+    email = (data.get("email") or "").strip() or None
     address = (data.get("address") or "").strip()
     valid_id = request.files.get("validId")
     papers = request.files.get("papers")
@@ -3162,6 +3176,10 @@ def create_user():
     if id_ext not in {".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif"} or papers_ext != ".pdf" or papers_signature != b"%PDF-":
         return _json_error("ID must be an image; appointment or employment papers must be a PDF.")
     conn = get_db()
+    conn.execute("BEGIN IMMEDIATE")
+    if email_in_use(conn, email):
+        conn.rollback(); conn.close()
+        return _json_error("That email address is already in use.", 409)
     if conn.execute("SELECT 1 FROM users WHERE username=? COLLATE NOCASE", (username,)).fetchone():
         conn.close(); return _json_error("That username is already in use.", 409)
     user_id = next_id(conn, "users", "U")

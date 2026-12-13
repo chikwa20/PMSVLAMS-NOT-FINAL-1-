@@ -54,6 +54,10 @@ CREATE TABLE users (
     created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
+CREATE UNIQUE INDEX idx_users_email_unique
+    ON users(lower(trim(email)))
+    WHERE email IS NOT NULL AND trim(email) <> '';
+
 -- Staff hiring papers (1:1 with staff/supervisor users)
 CREATE TABLE staff_account_documents (
     user_id         TEXT PRIMARY KEY REFERENCES users(id),

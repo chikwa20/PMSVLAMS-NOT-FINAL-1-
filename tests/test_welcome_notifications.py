@@ -69,6 +69,83 @@ class WelcomeNotificationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
         self.assert_one_welcome("new-vendor")
 
+    def test_self_registration_rejects_an_email_used_by_another_account(self):
+        conn = self.connect()
+        conn.execute(
+            "UPDATE users SET email=? WHERE id='U-002'",
+            ("Existing@example.invalid",),
+        )
+        conn.commit()
+        conn.close()
+
+        payload = {
+            "name": "Duplicate Email",
+            "username": "duplicate-email",
+            "contact": "09123456789",
+            "email": " existing@EXAMPLE.invalid ",
+            "password": "test-password-123",
+            "confirm": "test-password-123",
+        }
+        with patch.object(auth, "get_db", side_effect=self.connect):
+            response = application.app.test_client().post(
+                "/api/auth/register", json=payload
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("email address is already in use", response.json["error"])
+        conn = self.connect()
+        self.assertIsNone(
+            conn.execute(
+                "SELECT id FROM users WHERE username='duplicate-email'"
+            ).fetchone()
+        )
+        conn.close()
+
+    def test_profile_update_rejects_an_email_used_by_another_account(self):
+        conn = self.connect()
+        conn.execute(
+            "UPDATE users SET email=? WHERE id='U-001'",
+            ("Existing@example.invalid",),
+        )
+        conn.commit()
+        conn.close()
+
+        client = application.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "U-002"
+        with patch.object(auth, "get_db", side_effect=self.connect):
+            response = client.put(
+                "/api/auth/profile",
+                json={
+                    "name": "Staff",
+                    "username": "staff-test",
+                    "contact": "09123456789",
+                    "email": "existing@EXAMPLE.invalid",
+                    "address": "Test address",
+                },
+            )
+
+        self.assertEqual(response.status_code, 409)
+        conn = self.connect()
+        self.assertIsNone(
+            conn.execute("SELECT email FROM users WHERE id='U-002'").fetchone()["email"]
+        )
+        conn.close()
+
+    def test_database_rejects_case_and_whitespace_email_duplicates(self):
+        conn = self.connect()
+        conn.execute(
+            "UPDATE users SET email=? WHERE id='U-001'",
+            ("Existing@example.invalid",),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            conn.execute(
+                "UPDATE users SET email=? WHERE id='U-002'",
+                (" existing@EXAMPLE.invalid ",),
+            )
+        conn.rollback()
+        conn.close()
+
     def test_admin_created_staff_account_gets_welcome_notification(self):
         client = application.app.test_client()
         with client.session_transaction() as session:
@@ -106,6 +183,46 @@ class WelcomeNotificationTests(unittest.TestCase):
         self.assertIn("inline", papers_response.headers["Content-Disposition"])
         papers_response.close()
         self.assert_one_welcome("new-staff")
+
+    def test_admin_cannot_create_staff_account_with_an_existing_email(self):
+        conn = self.connect()
+        conn.execute(
+            "UPDATE users SET email=? WHERE id='U-002'",
+            ("Existing@example.invalid",),
+        )
+        conn.commit()
+        conn.close()
+
+        client = application.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "U-001"
+        with patch.object(core, "get_db", side_effect=self.connect):
+            response = client.post(
+                "/api/users",
+                data={
+                    "name": "Duplicate Email Staff",
+                    "username": "duplicate-staff",
+                    "role": "staff",
+                    "password": "test-password-123",
+                    "confirmPassword": "test-password-123",
+                    "contact": "09123456789",
+                    "email": "existing@EXAMPLE.invalid",
+                    "address": "Test address",
+                    "validId": (io.BytesIO(b"image"), "id.png"),
+                    "papers": (io.BytesIO(b"%PDF-1.7\nstaff appointment papers"), "papers.pdf"),
+                },
+                content_type="multipart/form-data",
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("email address is already in use", response.json["error"])
+        conn = self.connect()
+        self.assertIsNone(
+            conn.execute(
+                "SELECT id FROM users WHERE username='duplicate-staff'"
+            ).fetchone()
+        )
+        conn.close()
 
     def test_staff_account_papers_must_be_pdf(self):
         client = application.app.test_client()
