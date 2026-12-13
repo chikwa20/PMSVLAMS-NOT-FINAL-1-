@@ -174,7 +174,7 @@
 .stall-tile:active { transform: translateY(0); }
 .stall-tile:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .map-legend .legend-dot.available { background: #16794b; }
-.map-legend .legend-dot.occupied { background: var(--color-ink-soft); }
+.map-legend .legend-dot.occupied { background: red }
 .map-legend .legend-dot.reserved { background: #8a5a00; }
 .map-legend .legend-dot.for-application { background: var(--color-accent); }
 .map-legend .legend-dot.maintenance { background: #777280; }
