@@ -404,7 +404,46 @@
       const formEl=$('#vendorReportForm'), role=formEl.elements.targetRole, person=formEl.elements.targetUserId, targetVendor=formEl.elements.targetVendorId, stall=formEl.elements.stallId;
       const personLabel=$('.report-target-person',formEl), vendorLabel=$('.report-target-vendor',formEl), stallLabel=$('.report-target-stall',formEl);
       const category=formEl.elements.category;
-      const updateTargets=()=>{const val=role.value,isNamed=['Collector','Leasing Officer'].includes(val),isVendor=val==='Vendor',isStall=val==='Stall',ownStallOnly=isStall&&state.user.role==='vendor';personLabel.hidden=!isNamed;vendorLabel.hidden=!isVendor;stallLabel.hidden=!(isStall||isVendor);person.required=isNamed;targetVendor.required=isVendor;stall.required=isStall;[...person.options].forEach(o=>{if(!o.value)return;o.hidden=o.dataset.role!==({Collector:'collector','Leasing Officer':'staff'}[val])||o.value===state.user.id;});[...vendorLabel.querySelectorAll('option')].forEach(o=>{if(!o.value)return;o.hidden=o.dataset.user===state.user.id;});[...stall.options].forEach(o=>{if(!o.value)return;o.hidden=isVendor&&targetVendor.value?o.dataset.vendor!==targetVendor.value:ownStallOnly?o.value!==targets.ownStallId:false;});if(isVendor&&stall.value&&stall.selectedOptions[0]?.hidden)stall.value='';if(ownStallOnly&&targets.ownStallId)stall.value=targets.ownStallId;const cats=val==='Stall'?['Cleanliness','Repair','Safety','Other']:['Collector','Leasing Officer'].includes(val)?['Conduct','Other']:val==='Vendor'?['Cleanliness','Repair','Safety','Conduct','Other']:['Other'];const old=category.value;category.innerHTML=cats.map(c=>`<option>${c}</option>`).join('');if(cats.includes(old))category.value=old;};
+      const updateTargets=()=>{
+        const val=role.value;
+        const isNamed=['Collector','Leasing Officer'].includes(val);
+        const isVendor=val==='Vendor';
+        const isStall=val==='Stall';
+        const ownStallOnly=isStall&&state.user.role==='vendor';
+        personLabel.hidden=!isNamed;
+        vendorLabel.hidden=!isVendor;
+        stallLabel.hidden=!(isStall||isVendor);
+        person.required=isNamed;
+        targetVendor.required=isVendor;
+        stall.required=isStall;
+        [...person.options].forEach(o=>{
+          if(!o.value)return;
+          o.hidden=o.dataset.role!==({Collector:'collector','Leasing Officer':'staff'}[val])||o.value===state.user.id;
+        });
+        [...vendorLabel.querySelectorAll('option')].forEach(o=>{
+          if(!o.value)return;
+          o.hidden=o.dataset.user===state.user.id;
+        });
+        let visibleStallCount=0;
+        [...stall.options].forEach(o=>{
+          if(!o.value)return;
+          const matchesVendor=!isVendor||!targetVendor.value||o.dataset.vendor===targetVendor.value;
+          const matchesOwnStall=!ownStallOnly||!targets.ownStallId||o.value===targets.ownStallId;
+          o.hidden=!(matchesVendor&&matchesOwnStall);
+          o.disabled=o.hidden;
+          if(!o.hidden)visibleStallCount++;
+        });
+        stall.disabled=isStall&&!visibleStallCount;
+        const placeholder=stall.options[0];
+        placeholder.textContent=stall.disabled?'No active or available stall':'Choose a stall';
+        if(isVendor&&!targetVendor.value)stall.disabled=true;
+        if(isVendor&&stall.value&&stall.selectedOptions[0]?.hidden)stall.value='';
+        if(ownStallOnly&&targets.ownStallId)stall.value=targets.ownStallId;
+        const cats=val==='Stall'?['Cleanliness','Repair','Safety','Other']:['Collector','Leasing Officer'].includes(val)?['Conduct','Other']:val==='Vendor'?['Cleanliness','Repair','Safety','Conduct','Other']:['Other'];
+        const old=category.value;
+        category.innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+        if(cats.includes(old))category.value=old;
+      };
       role.addEventListener('change',updateTargets);targetVendor.addEventListener('change',updateTargets);updateTargets();
     }
   }

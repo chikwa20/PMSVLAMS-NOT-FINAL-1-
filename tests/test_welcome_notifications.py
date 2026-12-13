@@ -146,6 +146,35 @@ class WelcomeNotificationTests(unittest.TestCase):
         conn.rollback()
         conn.close()
 
+    def test_vendor_report_targets_include_unarchived_stalls(self):
+        conn = self.connect()
+        conn.execute(
+            "INSERT INTO sections(id,name,code,sort_order) "
+            "VALUES('SEC-TEST','Test Block','T',1)"
+        )
+        conn.execute(
+            "INSERT INTO business_categories(id,name,is_active,sort_order) "
+            "VALUES('CAT-TEST','General',1,1)"
+        )
+        conn.execute(
+            "INSERT INTO stalls(id,number,section_id,category_id,length,width,rate,status,"
+            "map_x,map_y,is_archived,created_at,updated_at) "
+            "VALUES('STL-TEST','T-01','SEC-TEST','CAT-TEST',3,3,100,'Available',"
+            "1,1,0,datetime('now'),datetime('now'))"
+        )
+        conn.commit()
+        conn.close()
+
+        client = application.app.test_client()
+        with client.session_transaction() as session:
+            session["user_id"] = "U-002"
+        with patch.object(core, "get_db", side_effect=self.connect):
+            response = client.get("/api/vendor-report-targets")
+
+        self.assertEqual(response.status_code, 200)
+        stalls = response.json["data"]["stalls"]
+        self.assertTrue(any(stall["number"] == "T-01" for stall in stalls))
+
     def test_admin_created_staff_account_gets_welcome_notification(self):
         client = application.app.test_client()
         with client.session_transaction() as session:

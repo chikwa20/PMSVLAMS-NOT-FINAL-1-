@@ -4,8 +4,10 @@ Handles: login, logout, register, session check, profile update, password change
 """
 from flask import Blueprint, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
-#.db_sqlite_backup
-from .db import get_db, dict_row, dict_rows, next_id, now_str, today_str, auditlog, notify_user, notify_role, notify_welcome
+from .db_sqlite_backup import (
+    auditlog, dict_row, dict_rows, email_in_use, get_db, next_id, now_str,
+    notify_role, notify_user, notify_welcome, today_str,
+)
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -102,7 +104,7 @@ def register():
     name      = (data.get("name") or "").strip()
     username  = (data.get("username") or "").strip().replace(" ", "")
     contact   = (data.get("contact") or "").strip()
-    email     = (data.get("email") or "").strip()
+    email     = (data.get("email") or "").strip() or None
     address   = (data.get("address") or "").strip()
     password  = data.get("password") or ""
     confirm   = data.get("confirm") or ""
@@ -121,10 +123,15 @@ def register():
         return jsonify({"ok": False, "error": "Passwords do not match."}), 400
 
     conn = get_db()
+    conn.execute("BEGIN IMMEDIATE")
 
     if conn.execute("SELECT id FROM users WHERE username=? COLLATE NOCASE", (username,)).fetchone():
         conn.close()
         return jsonify({"ok": False, "error": "That username is already taken."}), 409
+    if email_in_use(conn, email):
+        conn.rollback()
+        conn.close()
+        return jsonify({"ok": False, "error": "That email address is already in use."}), 409
 
     uid = next_id(conn, "users", "U")
     pw_hash = generate_password_hash(password)
@@ -166,7 +173,7 @@ def update_profile():
     data    = request.get_json(force=True)
     name    = (data.get("name") or "").strip()
     username = (data.get("username") or "").strip().replace(" ", "")
-    email   = (data.get("email") or "").strip()
+    email   = (data.get("email") or "").strip() or None
     contact = (data.get("contact") or "").strip()
     if not contact.isdigit() or not 7 <= len(contact) <= 15:
         return jsonify({"ok": False, "error": "Contact number must contain 7 to 15 digits only."}), 400
@@ -179,9 +186,14 @@ def update_profile():
         return jsonify({"ok": False, "error": "Username must be 3 to 40 characters."}), 400
 
     conn = get_db()
+    conn.execute("BEGIN IMMEDIATE")
     if conn.execute("SELECT 1 FROM users WHERE username=? COLLATE NOCASE AND id<>?", (username, uid)).fetchone():
         conn.close()
         return jsonify({"ok": False, "error": "That username is already in use."}), 409
+    if email_in_use(conn, email, exclude_user_id=uid):
+        conn.rollback()
+        conn.close()
+        return jsonify({"ok": False, "error": "That email address is already in use."}), 409
     if shop_type:
         category = conn.execute("SELECT name FROM business_categories WHERE is_active=1 AND (id=? OR LOWER(name)=LOWER(?))", (shop_type, shop_type)).fetchone()
         if not category:

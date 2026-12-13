@@ -21,8 +21,7 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory,
 from werkzeug.utils import secure_filename
 
 from .. import maya_adapter
-#.db_sqlite_backup
-from ..db import (
+from ..db_sqlite_backup import (
     PLAN_BLOCKS, auditlog, dict_row, dict_rows, email_in_use, get_db, next_id,
     now_str, notify_role, notify_user, notify_welcome, today_str,
 )
@@ -1386,9 +1385,13 @@ def vendor_report_targets():
         (today_str(),),
     ).fetchall()]
     stalls=[dict(r) for r in conn.execute(
-        "SELECT s.id,s.number,sec.name AS section,occ.vendor_id FROM stalls s "
-        "JOIN sections sec ON sec.id=s.section_id LEFT JOIN stall_occupancy occ ON occ.stall_id=s.id "
-        "WHERE s.is_archived=0 ORDER BY sec.name,s.number"
+        "SELECT s.id,s.number,sec.name AS section,"
+        "(SELECT lc.vendor_id FROM lease_contracts lc "
+        " WHERE lc.stall_id=s.id AND lc.status='Active' AND lc.end_date>=? "
+        " ORDER BY lc.end_date DESC LIMIT 1) AS vendor_id "
+        "FROM stalls s JOIN sections sec ON sec.id=s.section_id "
+        "WHERE s.is_archived=0 AND s.status!='Inactive' ORDER BY sec.name,s.number",
+        (today_str(),),
     ).fetchall()]
     own_vendor=_vendor_for_user(conn,user) if user['role']==VENDOR else None
     own_lease=conn.execute("SELECT stall_id FROM lease_contracts WHERE vendor_id=? AND status='Active' AND end_date>=? ORDER BY end_date DESC LIMIT 1",(own_vendor['id'],today_str())).fetchone() if own_vendor else None

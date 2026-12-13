@@ -8,8 +8,7 @@ from flask import Flask, jsonify, redirect, send_from_directory, session
 
 from .auth import auth_bp
 from .api.core import core_bp, run_scheduled_automations
-# db_sqlite_backup
-from .db import (
+from .db_sqlite_backup import (
     DB_PATH,
     deployment_reset_preview,
     get_db,
@@ -178,8 +177,8 @@ init_db()
 
 @app.route("/api/debug-db")
 def debug_db():
-    from backend.db import DATABASE_URL, get_db
-    host = DATABASE_URL.split("@")[-1].split("/")[0] if "@" in DATABASE_URL else "NONE"
+    from backend.db_sqlite_backup import DB_PATH, get_db
+    host = str(DB_PATH)
     conn = get_db()
     users = [dict(r) for r in conn.execute("SELECT id, username, role FROM users")]
     conn.close()
