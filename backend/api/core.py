@@ -21,7 +21,7 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory,
 from werkzeug.utils import secure_filename
 
 from .. import maya_adapter
-from ..db import (
+from ..db_sqlite_backup import (
     PLAN_BLOCKS, auditlog, dict_row, dict_rows, get_db, next_id, now_str,
     notify_role, notify_user, notify_welcome, today_str,
 )

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from backend import db
+from backend import db_sqlite_backup
 from backend.api import core
 import backend.app as application
 
@@ -15,8 +15,8 @@ class VendorSearchTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.database_path = os.path.join(self.temp.name, "market.db")
         conn = self.connect()
-        conn.executescript(db.SCHEMA)
-        db.seed_reference_data(conn)
+        conn.executescript(db_sqlite_backup.SCHEMA)
+        db_sqlite_backup.seed_reference_data(conn)
         conn.executemany(
             "INSERT INTO users(id,name,username,email,password,role,status) "
             "VALUES(?,?,?,?, 'hash',?,'Active')",
@@ -54,7 +54,7 @@ class VendorSearchTests(unittest.TestCase):
         conn.execute(
             "INSERT INTO receipts(id,payment_id,date,time) VALUES('R-1','P-1','2026-03-05','10:00')"
         )
-        db.auditlog(conn, "U-VENDOR", "Vendor One", "submit_application", "Application", "APP-1", "Submitted application")
+        db_sqlite_backup.auditlog(conn, "U-VENDOR", "Vendor One", "submit_application", "Application", "APP-1", "Submitted application")
         conn.commit()
         conn.close()
 

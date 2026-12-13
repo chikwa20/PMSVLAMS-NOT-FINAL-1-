@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 
-from backend import auth, db
+from backend import auth, db_sqlite_backup
 from backend.api import core
 import backend.app as application
 
@@ -18,8 +18,8 @@ class UserStatusTests(unittest.TestCase):
         self.addCleanup(self.temp_dir.cleanup)
         self.database_path = os.path.join(self.temp_dir.name, "test.db")
         conn = self.connect()
-        conn.executescript(db.SCHEMA)
-        db._ensure_users_status_model(conn)
+        conn.executescript(db_sqlite_backup.SCHEMA)
+        db_sqlite_backup._ensure_users_status_model(conn)
         conn.execute(
             "INSERT INTO users(id,name,username,email,password,role,contact,address,status,is_archived) "
             "VALUES(?,?,?,?,?,?,?,?,?,0)",

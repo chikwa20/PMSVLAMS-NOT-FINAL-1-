@@ -38,7 +38,7 @@ def _rebuild_sql(template_sql, table):
 
 def main():
     sys.path.insert(0, str(ROOT.parent))
-    from backend.db import SCHEMA  # the current 3NF schema is the target
+    from backend.db_sqlite_backup import SCHEMA  # the current 3NF schema is the target
 
     if not DB_PATH.exists():
         raise SystemExit(f"Database not found: {DB_PATH}")

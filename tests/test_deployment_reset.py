@@ -6,7 +6,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 from unittest.mock import Mock, patch
 
-from backend import db
+from backend import db_sqlite_backup
 import backend.app as application
 
 
@@ -15,14 +15,14 @@ class DeploymentResetTests(unittest.TestCase):
         self.conn = sqlite3.connect(":memory:")
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
-        self.conn.executescript(db.SCHEMA)
+        self.conn.executescript(db_sqlite_backup.SCHEMA)
         self._insert_test_data()
 
     def tearDown(self):
         self.conn.close()
 
     def _insert_test_data(self):
-        db.seed_reference_data(self.conn)
+        db_sqlite_backup.seed_reference_data(self.conn)
         users = (
             ("U-001", "Admin", "perezvisor", "supervisor"),
             ("U-002", "Vendor", "vendor-test", "vendor"),
@@ -106,7 +106,7 @@ class DeploymentResetTests(unittest.TestCase):
             with open(upload_path, "wb") as upload:
                 upload.write(b"test upload")
 
-            result = db.reset_deployment_data(self.conn, upload_dir)
+            result = db_sqlite_backup.reset_deployment_data(self.conn, upload_dir)
 
             self.assertEqual(result["stalls_preserved"], 1)
             self.assertEqual(result["uploads_removed"], 1)
@@ -140,7 +140,7 @@ class DeploymentResetTests(unittest.TestCase):
         self.assertEqual(
             self.conn.execute("SELECT COUNT(*) FROM vendors").fetchone()[0], 0
         )
-        for table in db.RESET_DELETE_TABLES:
+        for table in db_sqlite_backup.RESET_DELETE_TABLES:
             if table != "notifications":
                 self.assertEqual(
                     self.conn.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0],

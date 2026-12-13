@@ -5,7 +5,7 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from backend import db
+from backend import db_sqlite_backup
 from backend.api import core
 
 
@@ -15,8 +15,8 @@ class MayaBillingTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = os.path.join(self.temp.name, "market.db")
         conn = self.connect()
-        conn.executescript(db.SCHEMA)
-        db.seed_reference_data(conn)
+        conn.executescript(db_sqlite_backup.SCHEMA)
+        db_sqlite_backup.seed_reference_data(conn)
         conn.execute("INSERT INTO users(id,name,username,password,role) VALUES('U-1','Vendor','vendor','hash','vendor')")
         conn.execute("INSERT INTO stalls(id,number,section_id,category_id) VALUES('S-1','C-01','SEC-002','CAT-000')")
         conn.execute("INSERT INTO vendors(id,user_id) VALUES('V-1','U-1')")

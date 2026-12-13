@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from backend import db
+from backend import db_sqlite_backup
 from backend.api import core
 import backend.app as application
 
@@ -19,8 +19,8 @@ class ApplicationSubmissionTests(unittest.TestCase):
         self.upload_dir = os.path.join(self.temp_dir.name, "uploads")
         os.makedirs(self.upload_dir)
         conn = self.connect()
-        conn.executescript(db.SCHEMA)
-        db.seed_reference_data(conn)
+        conn.executescript(db_sqlite_backup.SCHEMA)
+        db_sqlite_backup.seed_reference_data(conn)
         conn.execute(
             "INSERT INTO users(id,name,username,password,role,status) VALUES('U-1','Test Vendor','vendor-test','hash','vendor','Active')"
         )
@@ -142,7 +142,7 @@ class ApplicationSubmissionTests(unittest.TestCase):
             "VALUES('SPH-OLD','S-1','old-photo.jpg','2026-01-01')"
         )
 
-        db._ensure_stall_photo_archive_model(conn)
+        db_sqlite_backup._ensure_stall_photo_archive_model(conn)
         archived = conn.execute(
             "SELECT is_archived FROM stall_photos WHERE id='SPH-OLD'"
         ).fetchone()["is_archived"]

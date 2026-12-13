@@ -1101,10 +1101,7 @@ def _ensure_stall_photo_archive_model(conn):
 def init_db():
     conn = get_db()
     try:
-        for stmt in SCHEMA.split(";"):
-            cleaned = stmt.strip()
-            if cleaned and not cleaned.upper().startswith("PRAGMA"):
-                conn.execute(cleaned)
+        conn.executescript(SCHEMA)
         seed_reference_data(conn)
         _ensure_users_status_model(conn)
         _ensure_stall_photo_archive_model(conn)

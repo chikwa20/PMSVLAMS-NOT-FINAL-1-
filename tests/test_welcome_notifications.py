@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from backend import auth, db
+from backend import auth, db_sqlite_backup
 from backend.api import core
 import backend.app as application
 
@@ -19,7 +19,7 @@ class WelcomeNotificationTests(unittest.TestCase):
         os.makedirs(self.upload_dir)
 
         conn = self.connect()
-        conn.executescript(db.SCHEMA)
+        conn.executescript(db_sqlite_backup.SCHEMA)
         conn.executemany(
             "INSERT INTO users(id,name,username,password,role,status) "
             "VALUES(?,?,?,'hash',?,'Active')",
@@ -50,7 +50,7 @@ class WelcomeNotificationTests(unittest.TestCase):
         conn.close()
         self.assertEqual(
             [tuple(notification) for notification in notifications],
-            [("welcome", db.WELCOME_NOTIFICATION_MESSAGE, "/portal", 0)],
+            [("welcome", db_sqlite_backup.WELCOME_NOTIFICATION_MESSAGE, "/portal", 0)],
         )
 
     def test_self_registered_vendor_gets_welcome_notification(self):
