@@ -17,7 +17,7 @@ after stopping the server (see the instructions printed at the end).
 import os
 import sqlite3
 
-from . import db
+from . import db_sqlite_backup
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(BASE, "publicmarket.db")
@@ -46,11 +46,11 @@ def _select(conn, table, wanted):
 
 def _build_fresh_schema(conn):
     """Same schema setup as init_db(), but without the demo accounts."""
-    conn.executescript(db.SCHEMA)
-    db.seed_reference_data(conn)
-    db._ensure_users_status_model(conn)
+    conn.executescript(db_sqlite_backup.SCHEMA)
+    db_sqlite_backup.seed_reference_data(conn)
+    db_sqlite_backup._ensure_users_status_model(conn)
     conn.commit()
-    db._ensure_market_plan_data(conn)
+    db_sqlite_backup._ensure_market_plan_data(conn)
     conn.commit()
 
 

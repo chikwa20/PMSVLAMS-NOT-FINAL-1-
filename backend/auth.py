@@ -4,7 +4,7 @@ Handles: login, logout, register, session check, profile update, password change
 """
 from flask import Blueprint, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
-from .db import get_db, dict_row, dict_rows, next_id, now_str, today_str, auditlog, notify_user, notify_role, notify_welcome
+from .db_sqlite_backup import get_db, dict_row, dict_rows, next_id, now_str, today_str, auditlog, notify_user, notify_role, notify_welcome
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
