@@ -171,15 +171,18 @@ class MayaBillingTests(unittest.TestCase):
         self.assertEqual(conn.execute("SELECT COUNT(*) FROM payments WHERE bill_id='B-1'").fetchone()[0], 1)
         conn.close()
 
-    def test_bill_page_places_back_link_below_payment_action(self):
+    def test_bill_page_aligns_payment_actions_in_one_group(self):
         client = __import__("backend.app", fromlist=["app"]).app.test_client()
         with patch.object(core, "get_db", side_effect=self.connect):
             response = client.get("/pay/MPM-C01-202612-ABC12345")
 
         page = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
-        self.assertLess(page.index("Pay with Maya"), page.index("Back to my bills"))
-        self.assertGreater(page.index('class="pay-page-actions"'), page.index("Pay with Maya"))
+        start = page.index('<div class="pay-page-actions">')
+        end = page.index("</div>", start)
+        actions = page[start:end]
+        self.assertIn('<button id="pay" type="button">Pay with Maya</button>', actions)
+        self.assertIn('<a class="back-link" href="/portal?view=billing">Back to my bills</a>', actions)
 
     def test_maya_403_surfaces_provider_error_and_keeps_bill_unpaid(self):
         client = __import__("backend.app", fromlist=["app"]).app.test_client()
